@@ -25,6 +25,83 @@ const Draw = (() => {
     return out
   }
 
-  return { rng, drawOrder }
+  // 경주 경로: 시안 race.html의 400×225 좌표, 아이 스프라이트 왼쪽 위 기준
+  const ROUTE = [
+    { name: '교실 탈출 중', from: [112, 28], to: [122, 54] },
+    { name: '2층 복도', from: [122, 54], to: [172, 58] },
+    { name: '걷기 구간', from: [172, 58], to: [224, 58] },
+    { name: '2층 복도', from: [224, 58], to: [280, 60] },
+    { name: '계단', from: [280, 60], to: [302, 122] },
+    { name: '계단', from: [302, 122], to: [284, 186] },
+    { name: '1층 복도', from: [270, 184], to: [130, 184] },
+    { name: '손 씻는 중', from: [130, 184], to: [124, 174] },
+    { name: '1층 복도', from: [124, 174], to: [104, 184] }]
+  ROUTE.forEach((r) => (r.len = Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1])))
+  const TOTAL = ROUTE.reduce((s, r) => s + r.len, 0)
+  let acc = 0
+  for (const r of ROUTE) { r.p0 = acc / TOTAL; acc += r.len; r.p1 = acc / TOTAL }
+  ROUTE[5].p1 = ROUTE[6].p0  // 계단 끝 → 1층 복도 시작은 같은 지점으로 본다(좌표만 살짝 다름)
+
+  const segAt = (p) => ROUTE.find((r) => p <= r.p1) || ROUTE.at(-1)
+  function pointAt(p) {
+    p = Math.min(1, Math.max(0, p))
+    const r = segAt(p), k = r.p1 > r.p0 ? (p - r.p0) / (r.p1 - r.p0) : 1
+    return { x: r.from[0] + (r.to[0] - r.from[0]) * k, y: r.from[1] + (r.to[1] - r.from[1]) * k, name: r.name, dir: Math.sign(r.to[0] - r.from[0]) }
+  }
+  const SLIP_P = ROUTE[6].p0 + (ROUTE[6].p1 - ROUTE[6].p0) * 0.35   // 1층 젖은 바닥
+
+  // 결과(order)는 이미 정해져 있다. 각자 들쭉날쭉한 가상 달리기를 만든 뒤
+  // 시간축만 늘이고 줄여서 정해진 순서와 간격으로 도착하게 맞춘다.
+  function buildRaceScript(order, rand = Math.random, duration = 40000) {
+    const n = order.length, slipCount = n >= 6 ? Math.max(1, Math.round(n * 0.15)) : 0
+    const slippers = new Set(order.slice().sort(() => rand() - 0.5).slice(0, slipCount))
+    // 앞쪽은 촘촘히, 뒤로 갈수록 벌어지고, 꼴찌는 한 박자 늦게(0.94 → 1.0) 들어온다
+    const finishTimes = order.map((_, k) => k === n - 1 ? duration : duration * (0.5 + 0.44 * Math.pow(k / Math.max(1, n - 2), 1.3)))
+    return order.map((id, k) => {
+      const pace = ROUTE.map(() => 0.6 + rand() * 0.9)   // 구간마다 다른 속도 → 역전
+      const keys = [{ u: 0, p: 0 }], events = []
+      let u = 0, p = 0
+      const dp = 0.004
+      const slipped = slippers.has(id)
+      while (p < 1) {
+        const r = segAt(p), i = ROUTE.indexOf(r)
+        let speed = pace[i] * (r.name === '걷기 구간' ? 0.35 : r.name === '계단' ? 0.75 : r.name === '손 씻는 중' ? 0.12 : 1)
+        if (slipped && p < SLIP_P && p + dp >= SLIP_P) { events.push({ u, type: 'slip', du: 1.6 }); u += 1.6; keys.push({ u, p }) }
+        if (r.name === '걷기 구간' && !events.some((e) => e.type === 'walk')) events.push({ u, type: 'walk' })
+        if (r.name === '손 씻는 중' && !events.some((e) => e.type === 'wash')) events.push({ u, type: 'wash' })
+        p = Math.min(1, p + dp); u += dp * 8 / speed
+        keys.push({ u, p })
+      }
+      const scale = finishTimes[k] / u
+      return {
+        id, finishAt: finishTimes[k],
+        keys: keys.map((x) => ({ t: x.u * scale, p: x.p })),
+        events: events.map((e) => ({ type: e.type, t: e.u * scale, dur: (e.du || 0) * scale }))
+      }
+    })
+  }
+
+  function progressAt(runner, t) {
+    const ks = runner.keys
+    if (t >= runner.finishAt) return 1
+    if (t <= 0) return 0
+    let lo = 0, hi = ks.length - 1
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ks[m].t <= t) lo = m; else hi = m }
+    const a = ks[lo], b = ks[hi]
+    const p = b.t > a.t ? a.p + (b.p - a.p) * (t - a.t) / (b.t - a.t) : a.p
+    return Math.min(p, 0.9999)
+  }
+
+  const slipping = (r, t) => r.events.some((e) => e.type === 'slip' && t >= e.t && t < e.t + e.dur)
+
+  function rankAt(script, t) {
+    const rows = script.map((r) => {
+      const p = progressAt(r, t), done = t >= r.finishAt
+      return { id: r.id, p, done, finishAt: r.finishAt, where: done ? '급식실 줄' : slipping(r, t) ? '미끄러짐' : segAt(p).name }
+    })
+    return rows.sort((a, b) => (a.done && b.done ? a.finishAt - b.finishAt : a.done ? -1 : b.done ? 1 : b.p - a.p))
+  }
+
+  return { rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping }
 })()
 if (typeof module !== 'undefined') module.exports = Draw

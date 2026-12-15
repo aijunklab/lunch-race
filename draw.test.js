@@ -33,4 +33,37 @@ test('rng: 같은 seed는 같은 수열', () => {
   for (let i = 0; i < 5; i++) assert.strictEqual(r1(), r2())
   const v = D.rng(7)(); assert.ok(v >= 0 && v < 1)
 })
+
+const ids = (k) => Array.from({ length: k }, (_, i) => 's' + i)
+for (const k of [1, 5, 24, 35]) test('buildRaceScript: ' + k + '명 기본 조건', () => {
+  const order = ids(k), D_ = 40000, sc = D.buildRaceScript(order, D.rng(k), D_)
+  const byId = Object.fromEntries(sc.map((r) => [r.id, r]))
+  for (let i = 1; i < k; i++) assert.ok(byId[order[i]].finishAt > byId[order[i - 1]].finishAt, '도착 순서')
+  const last = byId[order[k - 1]].finishAt
+  assert.ok(last <= D_ && last >= D_ * 0.9, 'last ' + last)
+  for (const r of sc) {
+    let prev = 0
+    for (let t = 0; t <= D_; t += 97) { const p = D.progressAt(r, t); assert.ok(p >= prev - 1e-9, '되돌아감'); prev = p }
+    assert.strictEqual(D.progressAt(r, r.finishAt), 1)
+    assert.ok(D.progressAt(r, r.finishAt - 50) < 1)
+  }
+  assert.deepStrictEqual(D.rankAt(sc, D_).map((x) => x.id), order)
+})
+test('buildRaceScript: 넘어지기가 있고 역전이 생긴다', () => {
+  const order = ids(24), sc = D.buildRaceScript(order, D.rng(3), 40000)
+  assert.ok(sc.some((r) => r.events.some((e) => e.type === 'slip')), 'slip 없음')
+  let changes = 0, prev = null
+  for (let t = 2000; t < 20000; t += 500) { const cur = D.rankAt(sc, t).map((x) => x.id).join(); if (prev && cur !== prev) changes++; prev = cur }
+  assert.ok(changes > 0, '역전 없음')
+})
+test('rankAt: 위치 이름', () => {
+  const sc = D.buildRaceScript(ids(6), D.rng(9), 40000)
+  const names = new Set(D.ROUTE.map((r) => r.name).concat(['미끄러짐', '급식실 줄']))
+  for (let t = 0; t <= 40000; t += 1000) for (const r of D.rankAt(sc, t)) assert.ok(names.has(r.where), r.where)
+  assert.strictEqual(D.rankAt(sc, 40000)[0].where, '급식실 줄')
+})
+test('pointAt: 경로 양 끝', () => {
+  const a = D.pointAt(0), b = D.pointAt(1)
+  assert.deepStrictEqual([a.x, a.y], D.ROUTE[0].from); assert.deepStrictEqual([b.x, b.y], D.ROUTE.at(-1).to)
+})
 console.log(n + ' passed')
