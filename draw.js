@@ -57,16 +57,18 @@ const Draw = (() => {
     const slippers = new Set(order.slice().sort(() => rand() - 0.5).slice(0, slipCount))
     // 앞쪽은 촘촘히, 뒤로 갈수록 벌어지고, 꼴찌는 한 박자 늦게(0.94 → 1.0) 들어온다
     // 간격을 좁게 잡아야 시간축 보정보다 각자의 달리기 기복이 더 크게 보인다
-    const finishTimes = order.map((_, k) => k === n - 1 ? duration : duration * (0.68 + 0.26 * Math.pow(k / Math.max(1, n - 2), 1.15)))
-    return order.map((id, k) => {
+    const finishTimes = order.map((_, k) => k === n - 1 ? duration : duration * (0.78 + 0.16 * Math.pow(k / Math.max(1, n - 2), 1.1)))
+    const raw = order.map((id, k) => {
       // 앞 순서일수록 '뒷심형'(초반 느림, 후반 빠름), 뒤 순서일수록 '초반 질주형'(일찍 앞서다 지침)이
       // 많이 나오게 해서 중반 선두권이 자주 뒤집힌다
       const f = n > 1 ? k / (n - 1) : 0, roll = rand()
-      const style = roll < 0.15 + 0.6 * f ? 'starter' : roll > 0.85 - 0.6 * (1 - f) ? 'closer' : 'steady'
+      const style = roll < 0.1 + 0.75 * f ? 'starter' : roll > 0.9 - 0.75 * (1 - f) ? 'closer' : 'steady'
+      // 누구나 한 구간은 확 빨라지고 한 구간은 처진다 → 중하위권도 중간에 치고 올라온다
+      const fast = Math.floor(rand() * ROUTE.length), slow = Math.floor(rand() * ROUTE.length)
       const pace = ROUTE.map((_, i) => {
         const along = i / (ROUTE.length - 1)
         const shape = style === 'starter' ? 1.9 - 1.3 * along : style === 'closer' ? 0.6 + 1.3 * along : 1
-        return shape * (0.65 + rand() * 0.7)
+        return shape * (0.45 + rand() * 1.2) * (i === fast ? 1.9 : 1) * (i === slow && slow !== fast ? 0.5 : 1)
       })
       const keys = [{ u: 0, p: 0 }], events = []
       let u = 0, p = 0
@@ -84,11 +86,20 @@ const Draw = (() => {
         p = Math.min(1, p + dp); u += dp * 8 / speed
         keys.push({ u, p })
       }
-      const scale = finishTimes[k] / u
+      return { id, style, k, keys, events, U: u }
+    })
+    // 시간축 보정: 초반은 각자 실제 달리기 그대로 두고, 정해진 도착 시간에 맞추는 보정은
+    // 후반으로 갈수록 세게 건다 → 초중반은 누구든 앞설 수 있고, 막판에 뒤집힌다
+    const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1]
+    const c = med(finishTimes) / med(raw.map((r) => r.U))
+    return raw.map(({ id, style, k, keys, events, U }) => {
+      const r = finishTimes[k] / (c * U)
+      const e = r > 0.75 ? 2 : r > 0.5 ? 1 : 0   // 단조 증가가 깨지지 않는 범위에서 가장 늦게 보정
+      const warp = (u) => c * u * (1 + (r - 1) * Math.pow(u / U, e))
       return {
         id, style, finishAt: finishTimes[k],
-        keys: keys.map((x) => ({ t: x.u * scale, p: x.p })),
-        events: events.map((e) => ({ type: e.type, t: e.u * scale, dur: (e.du || 0) * scale }))
+        keys: keys.map((x) => ({ t: x.u === U ? finishTimes[k] : warp(x.u), p: x.p })),
+        events: events.map((ev) => ({ type: ev.type, t: warp(ev.u), dur: warp(ev.u + (ev.du || 0)) - warp(ev.u) }))
       }
     })
   }

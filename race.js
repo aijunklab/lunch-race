@@ -196,7 +196,7 @@ const Race = (() => {
       done.forEach((r, k) => {
         const i = idx[r.id]
         if (k < seatedN) { const [x, y] = SEATS[k % SEATS.length]; draws.push([y, () => seated(x, y, i)]); move(tags[r.id], x + 3, y - 1); tags[r.id].className = 'nm sit' }   // 앉은 아이 이름표는 숨긴다(순위판에 있음)
-        else { const [x, y] = LINE[k - seatedN]; draws.push([y, () => kid(x, y, i, 0, 1)]); move(tags[r.id], x + 11, y + 5); tags[r.id].className = 'nm top side'; tags[r.id].textContent = (k + 1) + '. ' + nameOf[r.id] }
+        else { const [x, y] = LINE[k - seatedN]; draws.push([y, () => kid(x, y, i, 0, 1)]); move(tags[r.id], x + 11, y + 5); tags[r.id].className = 'nm top side'; tags[r.id].textContent = k === done.length - 1 ? (k + 1) + '. ' + nameOf[r.id] : k + 1 }
       })
       let slipNow = null, walking = false
       for (const r of ranking) {
@@ -253,9 +253,10 @@ const Race = (() => {
         yLabel.textContent = t < swapUntil ? '선두 교체!' : '지금 선두'
         yName.textContent = leader ? nameOf[leader] : '출발!'
       } else {
-        yard.classList.remove('swap')
         const lastIn = done.at(-1)
-        yLabel.textContent = done.length === runners.length ? '모두 도착' : '방금 도착'
+        const all = done.length === runners.length
+        yLabel.textContent = all ? '마지막 주자 도착!' : '방금 도착'
+        yard.classList.toggle('swap', all)   // 끝: 전광판이 노랗게
         const txt = done.length + '등 ' + nameOf[lastIn.id]
         if (yName.textContent !== txt) { yName.textContent = txt; pop(yard) }
       }
@@ -290,7 +291,6 @@ const Race = (() => {
       }
 
       if (t >= end) {
-        bubLast.hidden = false
         if (t >= end + 2500) { stop(); onEnd && onEnd(order); return }
       }
       raf = requestAnimationFrame(frame)

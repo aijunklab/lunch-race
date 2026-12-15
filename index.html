@@ -12,13 +12,22 @@
     <div class="pins">
       <div class="note">
         <h2>우리 반 명단 <span id="count" class="chip">0명</span></h2>
-        <p class="hint">한 줄에 한 명씩 적어요. 엑셀이나 나이스에서 이름 칸을 복사해 붙여넣어도 돼요.</p>
-        <div class="lines"><ol id="nums" aria-hidden="true"></ol><textarea id="names" spellcheck="false" aria-label="학생 명단, 한 줄에 한 명"></textarea></div>
+        <p class="hint">한 줄에 한 명씩 적거나 엑셀에서 복사해 붙여넣어요</p>
+        <div class="lines" id="lines"><ol id="nums" aria-hidden="true"></ol><textarea id="names" spellcheck="false" aria-label="학생 명단, 한 줄에 한 명"></textarea></div>
       </div>
       <div class="chalk">
-        <canvas id="bellpx" width="20" height="18" aria-hidden="true"></canvas>
-        <button id="go" class="bell">종 울리기</button>
-        <p id="go-msg">종이 울리면 2-2반 문이 열리고<br>급식실까지 달리기가 시작돼요</p>
+        <div class="ring">
+          <canvas id="bellpx" width="20" height="18" aria-hidden="true"></canvas>
+          <button id="go" class="bell">종 울리기</button>
+          <p id="go-msg"></p>
+        </div>
+        <ol class="rules">
+          <li><b>종이 울리면</b>2-2반 문이 열려요</li>
+          <li><b>선생님 앞에서는</b>뛰면 안 돼요</li>
+          <li><b>젖은 바닥</b>미끄러질 수 있어요</li>
+          <li><b>손 씻고</b>급식 줄에 서요</li>
+          <li><b>줄 선 순서대로</b>역할을 골라요</li>
+        </ol>
       </div>
     </div>
   </section>
@@ -28,9 +37,12 @@
     <div class="hud"><b>급식실 달리기<small>4교시 끝</small></b><span><button id="mute" class="mute" aria-label="소리 끄기">소리 켬</button><span class="clock" id="clock">12:30:00</span></span></div>
     <div class="rank"><h2>실시간 순위<small>● LIVE</small></h2><ol id="rank"></ol><div class="foot" id="foot"></div></div>
   </section>
-  <section id="result" hidden>
-    <div class="hud"><b>급식 줄 순서</b></div>
-    <div class="temp"><ol id="order" class="order"></ol><button id="home-btn" class="bell">첫 화면으로</button></div>
+  <section id="result" class="board" hidden>
+    <div class="hud"><b>오늘의 급식 줄<small id="res-sub"></small></b></div>
+    <div class="tickets-wrap">
+      <ol id="order" class="tickets"></ol>
+      <div class="res-act"><button id="home-btn" class="bell small">첫 화면으로</button></div>
+    </div>
   </section>
 </div>
 <script src="draw.js"></script>

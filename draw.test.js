@@ -93,4 +93,18 @@ test('buildRaceScript: 지치는 아이와 치고 오는 아이에게 말풍선 
   }
   assert.ok(sc.some((r) => r.style === 'starter') && sc.some((r) => r.style === 'closer'))
 })
+test('buildRaceScript: 결국 하위권인 아이도 경주 중에 상위권에 올라 본다', () => {
+  let topVisit = 0, swing = 0, cnt = 0
+  for (let seed = 1; seed <= 8; seed++) {
+    const order = ids(24), sc = D.buildRaceScript(order, D.rng(seed), 40000)
+    const best = {}, worst = {}
+    for (let t = 3000; t < 30000; t += 250) {   // 첫 도착(약 31초) 전까지
+      const live = D.rankAt(sc, t).filter((r) => !r.done)
+      live.forEach((r, k) => { best[r.id] = Math.min(best[r.id] ?? 99, k); worst[r.id] = Math.max(worst[r.id] ?? -1, k) })
+    }
+    for (const id of order.slice(12)) { cnt++; if (best[id] <= 5) topVisit++; swing += worst[id] - best[id] }
+  }
+  assert.ok(topVisit / cnt >= 0.4, '하위권의 상위 6위 방문 비율 ' + (topVisit / cnt).toFixed(2))
+  assert.ok(swing / cnt >= 10, '하위권 평균 순위 폭 ' + (swing / cnt).toFixed(1))
+})
 console.log(n + ' passed')

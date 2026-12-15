@@ -16,6 +16,13 @@ function count() {
 $('names').addEventListener('input', count)
 $('names').addEventListener('scroll', () => { $('nums').scrollTop = $('names').scrollTop })
 count()
+// 줄 노트 높이를 줄 간격의 배수로 맞춰 맨 아래 줄이 반쯤 잘리지 않게
+function fitLines() {
+  const l = $('lines'); l.style.flex = ''; l.style.height = ''
+  const lh = parseFloat(getComputedStyle($('names')).lineHeight), h = l.clientHeight
+  l.style.flex = 'none'; l.style.height = Math.floor(h / lh) * lh + 2 + 'px'
+}
+addEventListener('resize', fitLines); fitLines()
 
 // 픽셀 학교 종
 { const g = $('bellpx').getContext('2d'), P = { N: '#3b3f4e', Y: '#ffcf3f', W: '#fff', D: '#c9961f' }
@@ -33,9 +40,17 @@ $('go').addEventListener('click', () => {
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
     onEnd: (ids) => {
       const nameOf = Object.fromEntries(runners.map((r) => [r.id, r.name]))
-      $('order').innerHTML = ''
-      $('order').style.gridTemplateRows = 'repeat(' + Math.ceil(ids.length / 4) + ', 1fr)'
-      ids.forEach((id, k) => { const li = document.createElement('li'), b = document.createElement('span'); b.textContent = k + 1; li.append(b, nameOf[id]); $('order').append(li) })
+      // 식권 모양 번호표: 인원에 맞춰 열 수와 칸 높이를 정한다
+      const n = ids.length, cols = n <= 8 ? 2 : n <= 18 ? 3 : n <= 32 ? 4 : 5, rows = Math.ceil(n / cols)
+      const el = $('order'); el.innerHTML = ''
+      el.style.setProperty('--cols', cols); el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
+      el.style.setProperty('--h', 'calc(' + (480 / rows) + ' * var(--u))')
+      ids.forEach((id, k) => {
+        const li = document.createElement('li'), num = document.createElement('span'), nm = document.createElement('b')
+        num.textContent = k + 1; nm.textContent = nameOf[id]; if (k < 3) li.className = 'top'
+        li.append(num, nm); el.append(li)
+      })
+      $('res-sub').textContent = n + '명 줄 선 순서대로 역할을 골라요'
       show('result')
     }
   })
