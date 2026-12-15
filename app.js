@@ -65,7 +65,7 @@ $('paste').addEventListener('close', () => {
   save(); renderHome()
 })
 // 1200×675 시안을 화면 크기에 맞춰 확대
-const fitScale = () => document.querySelector('#home .fix').style.setProperty('--s', document.querySelector('.screen').clientWidth / 1200)
+const fitScale = () => { for (const f of document.querySelectorAll('.fix')) f.style.setProperty('--s', document.querySelector('.screen').clientWidth / 1200) }
 addEventListener('resize', fitScale); fitScale()
 renderHome()
 
@@ -84,21 +84,27 @@ $('go').addEventListener('click', () => {
     canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), runners, script,
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
     onEnd: (ids) => {
-      const nameOf = Object.fromEntries(runners.map((r) => [r.id, r.name]))
-      // 식권 모양 번호표: 인원에 맞춰 열 수와 칸 높이를 정한다
-      const n = ids.length, cols = n <= 8 ? 2 : n <= 18 ? 3 : n <= 32 ? 4 : 5, rows = Math.ceil(n / cols)
-      const el = $('order'); el.innerHTML = ''
-      el.style.setProperty('--cols', cols); el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
-      el.style.setProperty('--h', 'calc(' + (480 / rows) + ' * var(--u))')
-      ids.forEach((id, k) => {
-        const li = document.createElement('li'), num = document.createElement('span'), nm = document.createElement('b')
-        num.textContent = k + 1; nm.textContent = nameOf[id]; if (k < 3) li.className = 'top'
-        li.append(num, nm); el.append(li)
-      })
-      $('res-sub').textContent = n + '명 줄 선 순서대로 역할을 골라요'
-      show('result')
+      const nameOf = Object.fromEntries(runners.map((r) => [r.id, r.name])), b = store.bundles[store.bundle]
+      show('pick'); fitScale()
+      Pick.start({ state: Draw.newPick(ids, b.items), names: nameOf, title: cur().name, bundle: b.name, onDone: (st) => showResult(st, nameOf) })
     }
   })
 })
 $('mute').addEventListener('click', () => { Race.setMuted(!Race.isMuted()); $('mute').textContent = Race.isMuted() ? '소리 끔' : '소리 켬' })
 $('home-btn').addEventListener('click', () => show('home'))
+
+// 결과: 식권 모양, 줄 순서 + 고른 것 (shortcut: 인쇄·기록·자유 배정 지정은 Task 6)
+function showResult(st, nameOf) {
+  const ids = st.order, n = ids.length, cols = n <= 8 ? 2 : n <= 18 ? 3 : n <= 32 ? 4 : 5, rows = Math.ceil(n / cols)
+  const el = $('order'); el.innerHTML = ''
+  el.style.setProperty('--cols', cols); el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
+  el.style.setProperty('--h', 'calc(' + (480 / rows) + ' * var(--u))')
+  ids.forEach((id, k) => {
+    const li = document.createElement('li'), num = document.createElement('span'), nm = document.createElement('b'), what = document.createElement('em')
+    num.textContent = k + 1; nm.textContent = nameOf[id]; if (k < 3) li.className = 'top'
+    what.textContent = st.picks[id] != null ? st.items[st.picks[id]].name : '자유 배정'
+    li.append(num, nm, what); el.append(li)
+  })
+  $('res-sub').textContent = cur().name + ' ' + store.bundles[store.bundle].name
+  show('result')
+}

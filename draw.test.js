@@ -107,4 +107,36 @@ test('buildRaceScript: 결국 하위권인 아이도 경주 중에 상위권에 
   assert.ok(topVisit / cnt >= 0.4, '하위권의 상위 6위 방문 비율 ' + (topVisit / cnt).toFixed(2))
   assert.ok(swing / cnt >= 10, '하위권 평균 순위 폭 ' + (swing / cnt).toFixed(1))
 })
+const items3 = () => [{ name: '칠판', seats: 1 }, { name: '분리수거', seats: 2 }, { name: '창문', seats: 1 }]
+test('pick: 고르면 다음 사람, 남은 자리 줄어듦', () => {
+  let st = D.newPick(['a', 'b', 'c', 'd'], items3())
+  assert.strictEqual(D.current(st), 'a')
+  st = D.choose(st, 1)
+  assert.strictEqual(st.picks.a, 1); assert.strictEqual(D.left(st, 1), 1); assert.strictEqual(D.current(st), 'b')
+})
+test('pick: 마감된 항목은 못 고른다', () => {
+  let st = D.newPick(['a', 'b'], items3())
+  st = D.choose(st, 0); const before = st
+  st = D.choose(st, 0)
+  assert.strictEqual(st, before); assert.strictEqual(D.current(st), 'b')
+})
+test('pick: 되돌리기', () => {
+  let st = D.newPick(['a', 'b'], items3())
+  st = D.undo(st); assert.strictEqual(D.current(st), 'a')
+  st = D.choose(st, 2); st = D.undo(st)
+  assert.strictEqual(st.picks.a, undefined); assert.strictEqual(D.current(st), 'a'); assert.strictEqual(D.left(st, 2), 1)
+})
+test('pick: 자리가 모자라면 남은 학생은 자유 배정', () => {
+  let st = D.newPick(['a', 'b', 'c', 'd', 'e', 'f'], items3())   // 4자리, 6명
+  for (const i of [0, 1, 1, 2]) st = D.choose(st, i)
+  assert.strictEqual(D.current(st), null)
+  assert.deepStrictEqual(D.skipped(st), ['e', 'f'])
+  st = D.undo(st); assert.strictEqual(D.current(st), 'd'); assert.deepStrictEqual(D.skipped(st), [])
+})
+test('pick: 모두 고르면 끝', () => {
+  let st = D.newPick(['a', 'b'], items3())
+  st = D.choose(D.choose(st, 0), 2)
+  assert.strictEqual(D.current(st), null); assert.deepStrictEqual(D.skipped(st), [])
+})
+test('esc: HTML 특수문자', () => { assert.strictEqual(D.esc('<b>&"\''), '&lt;b&gt;&amp;&quot;&#39;') })
 console.log(n + ' passed')

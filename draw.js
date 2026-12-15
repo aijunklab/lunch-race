@@ -125,6 +125,25 @@ const Draw = (() => {
     return rows.sort((a, b) => (a.done && b.done ? a.finishAt - b.finishAt : a.done ? -1 : b.done ? 1 : b.p - a.p))
   }
 
-  return { rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping }
+  // ─ 고르기: 상태는 바꾸지 않고 새 객체를 돌려준다(되돌리기·이어하기 저장이 쉽게) ─
+  const newPick = (order, items) => ({ order: order.slice(), items: items.map((it) => ({ ...it })), picks: {}, cursor: 0 })
+  const left = (st, i) => st.items[i].seats - Object.values(st.picks).filter((v) => v === i).length
+  const seatsLeft = (st) => st.items.reduce((s, _, i) => s + left(st, i), 0)
+  const current = (st) => (st.cursor < st.order.length && seatsLeft(st) > 0 ? st.order[st.cursor] : null)
+  const skipped = (st) => (seatsLeft(st) > 0 ? [] : st.order.slice(st.cursor))   // 자리가 다 차서 못 고른 학생 = 자유 배정
+  function choose(st, i) {
+    const id = current(st)
+    if (id == null || !st.items[i] || left(st, i) <= 0) return st
+    return { ...st, picks: { ...st.picks, [id]: i }, cursor: st.cursor + 1 }
+  }
+  function undo(st) {
+    if (st.cursor === 0) return st
+    const id = st.order[st.cursor - 1], picks = { ...st.picks }
+    delete picks[id]
+    return { ...st, picks, cursor: st.cursor - 1 }
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+  return { rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
 })()
 if (typeof module !== 'undefined') module.exports = Draw
