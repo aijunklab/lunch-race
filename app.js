@@ -89,11 +89,12 @@ function bundleSum() {
   const items = readItems(), seats = items.reduce((s, x) => s + (x.seats || 0), 0)
   $('bd-sum').textContent = items.length + '개 항목, ' + seats + '자리 (오늘 ' + present().length + '명)'
 }
-const readItems = () => [...$('bd-items').children].map((li) => ({ name: li.querySelector('.iname').value.trim(), seats: Math.round(+li.querySelector('[type=number]').value) || 0, icon: li.dataset.icon }))
+const readItems = () => [...$('bd-items').querySelectorAll(':scope > li:not(.icons)')].map((li) => ({ name: li.querySelector('.iname').value.trim(), seats: Math.round(+li.querySelector('[type=number]').value) || 0, icon: li.dataset.icon }))
 function openBundle(b) {
   editing = b
   $('bd-title').textContent = b ? '묶음 고치기' : '새 묶음 만들기'
   $('bd-name').value = b ? b.name : ''
+  $('bundle').querySelector('form').append($('icons'))   // 목록을 비우기 전에 아이콘 줄을 빼 둔다
   $('bd-items').innerHTML = ''
   for (const it of b ? b.items : [{ name: '', seats: 1, icon: 'star' }]) $('bd-items').append(itemRow(it))
   $('bd-del').hidden = !b || store.bundles.length < 2
@@ -104,12 +105,14 @@ $('bd-add').addEventListener('click', () => { const li = itemRow({ name: '', sea
 $('bd-items').addEventListener('input', bundleSum)
 let iconFor = null
 $('bd-items').addEventListener('click', (e) => {
-  const li = e.target.closest('li'); if (!li) return
-  if (e.target.closest('.x')) { li.remove(); bundleSum() }
+  const li = e.target.closest('li'); if (!li || li.id === 'icons') return
+  if (e.target.closest('.x')) { if (iconFor === li) $('icons').hidden = true; li.remove(); bundleSum() }
   else if (e.target.closest('[data-d]')) { const n = li.querySelector('[type=number]'); n.value = Math.min(60, Math.max(1, (+n.value || 1) + +e.target.closest('[data-d]').dataset.d)); bundleSum() }
   else if (e.target.closest('.ic')) {
-    iconFor = li; const p = $('icons'), r = li.querySelector('.ic').getBoundingClientRect(), f = $('bundle').querySelector('form').getBoundingClientRect()
-    p.style.left = r.left - f.left + 'px'; p.style.top = r.bottom - f.top + 4 + 'px'; p.hidden = false
+    const p = $('icons'), open = !p.hidden && iconFor === li
+    iconFor = li; li.after(p); p.hidden = open   // 누른 항목 바로 아래에 펼친다, 다시 누르면 접힘
+    for (const b of p.children) b.classList.toggle('on', b.dataset.k === li.dataset.icon)
+    if (!open) p.scrollIntoView({ block: 'nearest' })
   }
 })
 for (const k of Draw.ICONS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', k); b.append(iconCanvas(k)); $('icons').append(b) }

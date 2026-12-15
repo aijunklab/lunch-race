@@ -235,8 +235,8 @@ section[hidden]{display:none}
 .paste .items .x{font-size:13px;padding:6px 10px;color:#5d6070;border-color:#b6b9c4}
 .paste .more{border:2px dashed #b6b9c4;background:none;color:#3f4250}
 .paste form{position:relative}
-.paste .icons{position:absolute;z-index:3;display:grid;grid-template-columns:repeat(6,46px);gap:4px;padding:8px;background:#121318;box-shadow:3px 4px 0 #0005}
-.paste .icons button{width:46px;height:40px;padding:3px;background:#fff6d6;border:0}
+.paste .items li.icons{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;padding:6px;margin:-2px 0 2px 0;background:#121318}.paste .items li.icons[hidden]{display:none}
+.paste .icons button{height:36px;padding:3px;background:#fff6d6;border:0}.paste .icons button.on{outline:3px solid #ffcf3f;outline-offset:-3px}
 .paste .icons button:hover{outline:3px solid #ffcf3f}
 .paste .err{color:#c0392b;font-weight:800;min-height:1em}
 .paste .secret{list-style:none;margin:0;padding:0;max-height:380px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
@@ -244,3 +244,4 @@ section[hidden]{display:none}
 .paste .secret li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .paste .secret button{padding:3px 0;width:34px;font-size:13px}
 .paste .secret button.on{background:#121318;color:#ffcf3f}
+.paste .items .ic canvas,.paste .icons canvas{object-fit:contain}
