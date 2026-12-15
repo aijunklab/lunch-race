@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Black+Han+Sans&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#16161a;color:#eee;font-family:Pretendard,sans-serif;padding:36px 0 60px}
+.intro{max-width:1240px;margin:0 auto 22px;padding:0 20px}
+.intro h1{font-size:26px;margin:0 0 6px;font-weight:800}
+.intro p{margin:0;color:#a4a4ad;font-size:15px}
+.screen{max-width:1200px;margin:0 auto;aspect-ratio:16/9;position:relative;overflow:hidden;background:#f4f0e6;
+  background-image:conic-gradient(#ebe5d6 25%,#0000 0 50%,#ebe5d6 0 75%,#0000 0);background-size:36px 36px;display:grid;grid-template-columns:1fr 20%;grid-template-rows:8.5% 1fr}
+.hud{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;padding:0 2%;background:#121318;border-bottom:3px solid #ffcf3f}
+.hud b{font-family:'Black Han Sans';font-weight:400;font-size:26px;color:#fff}
+.hud b small{font-family:'DotGothic16';font-size:15px;color:#ffcf3f;margin-left:14px}
+.hud .cnt{font-family:'DotGothic16';font-size:28px;color:#7dff9a;text-shadow:0 0 10px #4dff7a66}
+.hud .cnt small{font-size:15px;color:#8d8e99;margin-left:6px}
+main{position:relative;padding:18px 22px 16px;display:flex;flex-direction:column;gap:14px;min-height:0}
+
+/* 지금 고르는 사람 */
+.now{display:flex;align-items:center;gap:20px;background:#2f5a45;border:5px solid #9a6a3c;padding:12px 22px;color:#fff;position:relative}
+.now canvas{width:84px;height:100px;image-rendering:pixelated;flex:none}
+.now .who{font-family:'DotGothic16';font-size:18px;color:#ffcf3f}
+.now .name{font-family:'Black Han Sans';font-size:52px;line-height:1.05}
+.now .say{font-size:17px;font-weight:700;color:#d9ead8;margin-top:4px}
+.now .next{margin-left:auto;text-align:right;font-family:'DotGothic16';font-size:14px;color:#b8d2c0;line-height:1.7}
+.now .next b{font-family:Pretendard;font-weight:800;color:#fff;font-size:16px}
+
+/* 배식대 */
+.counter{flex:1;min-height:0;background:#aeb9c4;border-top:6px solid #dfe6ec;border-bottom:10px solid #7f8a96;padding:14px 14px 12px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:12px;position:relative}
+.counter::before{content:"";position:absolute;left:0;right:0;top:-22px;height:14px;background:linear-gradient(#d8f0ff99,#d8f0ff33);border:2px solid #ffffff88;border-bottom:0}
+.dish{background:#7f8a96;padding:5px;display:flex;flex-direction:column;position:relative}
+.dish .in{flex:1;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 3px 0 #ffffff55,inset 0 -4px 0 #00000018;padding:6px 4px}
+.dish canvas{width:65px;height:55px;image-rendering:pixelated}
+.dish b{font-size:16px;font-weight:900;color:#121318;text-align:center;line-height:1.15}
+.dish .left{font-family:'DotGothic16';font-size:13px;color:#121318;background:#ffffffaa;padding:1px 6px}
+.dish .tags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.dish .tags i{font-style:normal;font-family:'DotGothic16';font-size:12px;background:#121318;color:#ffcf3f;padding:1px 5px}
+.dish.gone .in{background:#c9d0d8;box-shadow:inset 0 3px 0 #ffffff55}
+.dish.gone canvas{opacity:.25;filter:grayscale(1)}
+.dish.gone b{color:#6b7380}
+.dish.gone::after{content:"마감";position:absolute;right:6px;top:8px;transform:rotate(12deg);font-family:'Black Han Sans';font-size:20px;color:#d63b3b;border:3px solid #d63b3b;padding:0 6px;background:#fff8}
+.dish.hot{outline:4px solid #ffcf3f;outline-offset:2px;animation:pulse 1s steps(2) infinite}
+@keyframes pulse{50%{outline-color:#fff}}
+@media (prefers-reduced-motion:reduce){.dish.hot{animation:none}}
+.hand{position:absolute;font-size:12px;font-family:'DotGothic16';background:#121318;color:#fff;padding:3px 7px;white-space:nowrap}
+
+/* 오른쪽 줄 */
+.line{background:#121318;border-left:3px solid #ffcf3f;padding:10px 10px 8px;display:flex;flex-direction:column;min-height:0}
+.line h2{margin:0;font-family:'Black Han Sans';font-weight:400;font-size:20px;color:#fff}
+.line ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0}
+.line li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px;padding:0 6px;font-size:12.5px;font-weight:700;color:#8d8e99;background:#1c1d24;flex:1;min-height:0}
+.line li span{font-family:'DotGothic16';color:#5d6070;font-weight:400}
+.line li em{font-style:normal;font-size:11.5px;font-weight:700}
+.line li.done{color:#fff}.line li.done span{color:#ffcf3f}.line li.done em{color:#7dff9a}
+.line li.now{background:#ffcf3f;color:#121318}.line li.now span,.line li.now em{color:#121318}
+.line .foot{margin-top:6px;font-size:12px;color:#a4a4ad}
+.line .foot b{color:#fff}
+</style></head><body>
+<div class="intro"><h1>역할 드래프트 고르는 화면 시안</h1><p>경주가 끝나고 급식 줄 순서대로 고르는 중이에요. 오늘 묶음은 1인 1역이에요. 다섯 번째 윤지호 차례예요.</p></div>
+<div class="screen">
+  <div class="hud"><b>2반 역할 고르기<small>오늘 묶음 1인 1역</small></b><span class="cnt">5<small>/ 24번째</small></span></div>
+  <main>
+    <div class="now">
+      <canvas id="me" width="14" height="17"></canvas>
+      <div><div class="who">급식 줄 5번</div><div class="name">윤지호</div><div class="say">무엇을 할지 말해 주세요</div></div>
+      <div class="next">다음 차례<br><b>6 박서준</b><br><b>7 한예린</b></div>
+    </div>
+    <div class="counter" id="counter"></div>
+  </main>
+  <aside class="line"><h2>고른 결과</h2><ol id="line"></ol><div class="foot"><b>4명</b> 골랐고 <b>20명</b> 남았어요</div></aside>
+</div>
+<script>
+const SPR = {
+  board: ['GGGGGGGGGGGG', 'GWWGGGGGGGGG', 'GGGWWWGGGGGG', 'GGGGGGGWWGGG', 'GGGGGGGGGGGG', 'NNNNNNNNNNNN', '.....YY.....', '....YYYY....'],
+  bin: ['..NNNNNNNN..', '.NNNNNNNNNN.', '..BBBBBBBB..', '..BWBBBBWB..', '..BBBWWBBB..', '..BBWBBWBB..', '..BBBBBBBB..', '..BBBBBBBB..', '...BBBBBB...'],
+  milk: ['....WW....', '...WWWW...', '..WWWWWW..', '..BBBBBB..', '..BWWWWB..', '..BWBBWB..', '..BWWWWB..', '..BBBBBB..', '..WWWWWW..'],
+  book: ['.RRRRRRRR.', '.RWWWWWWR.', '.RWNNNNWR.', '.RWWWWWWR.', '.RWNNNWWR.', '.RWWWWWWR.', '.RRRRRRRR.'],
+  window: ['NNNNNNNNNN', 'NBBBBNBBBN', 'NBWBBNBBBN', 'NBBBBNBBBN', 'NNNNNNNNNN', 'NBBBBNBBBN', 'NBBBWNBBBN', 'NNNNNNNNNN'],
+  plant: ['...G.G....', '..GGGGG...', '.GGGGGGG..', '..GGGGG...', '....N.....', '..RRRRR...', '..RRRRR...', '...RRR....'],
+  broom: ['......NN', '.....NN.', '....NN..', '...NN...', '.YYYY...', 'YYYYY...', 'YYYY....'],
+  bulb: ['...YYYY...', '..YYWYYY..', '..YYYYYY..', '..YYYYYY..', '...YYYY...', '....NN....', '....NN....'],
+  pc: ['NNNNNNNNNN', 'NBBBBBBBBN', 'NBWBBBBBBN', 'NBBBBBBBBN', 'NNNNNNNNNN', '....NN....', '..NNNNNN..'],
+  mail: ['WWWWWWWWWW', 'WNWWWWWWNW', 'WWNWWWWNWW', 'WWWNWWNWWW', 'WWWWNNWWWW', 'WWWWWWWWWW'],
+  shoe: ['NNNNNNNNNN', 'NRRNBBNRRN', 'NNNNNNNNNN', 'NBBNRRNBBN', 'NNNNNNNNNN'],
+  bell: ['....YY....', '...YYYY...', '..YYYYYY..', '..YYYYYY..', '.YYYYYYYY.', '.YYYYYYYY.', '....NN....']
+}
+const PAL = { G: '#2f5a45', W: '#ffffff', N: '#3b3f4e', Y: '#ffcf3f', B: '#3d7bff', R: '#d63b3b' }
+function icon(cv, rows) {
+  const g = cv.getContext('2d'), w = Math.max(...rows.map((r) => r.length)), h = rows.length
+  cv.width = 13; cv.height = 11; const ox = Math.floor((13 - w) / 2), oy = Math.floor((11 - h) / 2)
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(ox + i, oy + j, 1, 1) } }))
+}
+// 반찬통 색 = 실제 반찬 색에서 가져옴
+const roles = [
+  ['칠판 지우기', 'board', 1, ['최유나'], '#fff6d6'],
+  ['분리수거', 'bin', 2, ['서지안'], '#cfe8b4'],
+  ['우유 당번', 'milk', 2, [], '#fff1b0'],
+  ['출석부 담당', 'book', 1, [], '#ffd2b8'],
+  ['창문 열기', 'window', 3, [], '#cfe3ff'],
+  ['화분 물 주기', 'plant', 1, ['김하늘'], '#d9f0c4'],
+  ['교실 쓸기', 'broom', 6, ['류소율'], '#f6d79a'],
+  ['전등 끄기', 'bulb', 1, [], '#fff1b0'],
+  ['컴퓨터 켜기', 'pc', 1, [], '#d6dcff'],
+  ['알림장 쓰기', 'mail', 2, [], '#f2e6d8'],
+  ['신발장 정리', 'shoe', 3, [], '#ffd2c4'],
+  ['종 치기', 'bell', 1, [], '#ffe6a6']]
+const counter = document.getElementById('counter')
+roles.forEach(([name, ic, n, who, c], i) => {
+  const gone = who.length >= n
+  const d = document.createElement('div'); d.className = 'dish' + (gone ? ' gone' : '') 
+  d.innerHTML = `<div class="in" style="--c:${c}"><canvas></canvas><b>${name}</b>${who.length ? `<div class="tags">${who.map((w) => `<i>${w}</i>`).join('')}</div>` : ''}${gone ? '' : `<span class="left">${n - who.length}자리 남음</span>`}</div>`
+  icon(d.querySelector('canvas'), SPR[ic]); counter.append(d)
+})
+// 윤지호 (식판 든 픽셀 아이, 크게)
+{ const g = document.getElementById('me').getContext('2d'), put = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1) }
+  const rows = ['...HHHH...', '..HHHHHH..', '..HSSSSH..', '..SKSSKS..', '...SSSS...', '..TTRRTT..', '.STTTTTTS.', '..TTTTTT..', '...A..A...', '...A..A...', '..BB..BB..']
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { const c = { H: '#2b1d16', S: '#f3cfaa', K: '#1b1b20', T: '#fff', R: '#d63b3b', A: '#2c3550', B: '#1b1b20' }[ch]; if (c) put(i + 2, j + 4, c) }))
+  for (let i = 0; i < 12; i++) { put(i + 1, 10, '#c9d0d8'); put(i + 1, 11, '#c9d0d8'); put(i + 1, 12, '#8f99a5') }
+  put(3, 10, '#fff'); put(4, 10, '#fff'); put(6, 10, '#e8873a'); put(7, 10, '#e8873a'); put(9, 10, '#d6452f')
+  put(6, 1, '#ffcf3f'); put(7, 0, '#ffcf3f'); put(8, 1, '#ffcf3f') }   // 머리 위 반짝
+const order = [['최유나', '칠판 지우기'], ['서지안', '분리수거'], ['김하늘', '화분 물 주기'], ['류소율', '교실 쓸기'], ['윤지호', '고르는 중'],
+  ['박서준'], ['한예린'], ['정민재'], ['배수아'], ['고은호'], ['황준서'], ['이도윤'], ['강서아'], ['장하린'], ['임도현'], ['오시우'], ['신유찬'], ['권나은'], ['안채원'], ['송하준'], ['전우진'], ['홍다인'], ['문서윤'], ['양태민']]
+document.getElementById('line').innerHTML = order.map(([n, r], i) => `<li class="${i < 4 ? 'done' : i === 4 ? 'now' : ''}"><span>${i + 1}</span>${n}<em>${r || ''}</em></li>`).join('')
+</script>
+</body></html>

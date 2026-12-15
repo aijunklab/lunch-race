@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Black+Han+Sans&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#16161a;color:#eee;font-family:Pretendard,sans-serif;padding:36px 0 60px}
+.intro{max-width:1240px;margin:0 auto 22px;padding:0 20px}
+.intro h1{font-size:26px;margin:0 0 6px;font-weight:800}
+.intro p{margin:0;color:#a4a4ad;font-size:15px}
+.screen{max-width:1200px;margin:0 auto;aspect-ratio:16/9;position:relative;overflow:hidden;background:#20222b}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.hud{position:absolute;left:0;right:0;top:0;height:8.5%;display:flex;align-items:center;justify-content:space-between;padding:0 2%;background:#121318;border-bottom:3px solid #ffcf3f}
+.hud b{font-family:'Black Han Sans';font-weight:400;font-size:26px;color:#fff;letter-spacing:.01em}
+.hud b small{font-family:'DotGothic16';font-size:15px;color:#ffcf3f;margin-left:14px}
+.hud .clock{font-family:'DotGothic16';font-size:30px;color:#7dff9a;text-shadow:0 0 10px #4dff7a66}
+.rank{position:absolute;right:0;top:8.5%;width:20%;bottom:0;background:#121318;border-left:3px solid #ffcf3f;padding:10px 10px 8px;display:flex;flex-direction:column}
+.rank h2{margin:0;font-family:'Black Han Sans';font-weight:400;font-size:20px;color:#fff;display:flex;justify-content:space-between;align-items:baseline}
+.rank h2 small{font-family:'DotGothic16';font-size:13px;color:#ff5a5a}
+.rank ol{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0}
+.rank li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:4px;padding:0 6px;font-size:12.5px;font-weight:700;color:#e8e8ee;background:#1c1d24;flex:1;min-height:0}
+.rank li span{font-family:'DotGothic16';color:#ffcf3f;font-weight:400}
+.rank li em{font-style:normal;font-size:11px;color:#8d8e99;font-weight:600}
+.rank li i{font-style:normal;font-size:10px;margin-left:4px}.rank li i.up{color:#7dff9a}.rank li i.dn{color:#ff6b6b}
+.rank li.in{background:#ffcf3f;color:#121318}.rank li.in span,.rank li.in em{color:#121318}
+.rank .foot{margin-top:6px;font-size:12px;color:#a4a4ad;line-height:1.4}.rank .foot b{color:#fff}
+.menu{position:absolute;transform:translateX(-50%);pointer-events:none;font-family:'DotGothic16';color:#fff;font-size:11px;line-height:1.3;text-align:center}
+.menu b{color:#ffcf3f;font-weight:400}
+.oldline{position:absolute;right:1.6%;top:11.5%;width:19.5%;bottom:3%;background:#121318ee;border:3px solid #ffcf3f;padding:14px 12px;font-family:'DotGothic16'}
+.line h2{margin:0 0 4px;font-family:'Black Han Sans';font-weight:400;font-size:22px;color:#fff}
+.line p{margin:0 0 10px;font-size:12px;color:#9a9aa4;font-family:Pretendard}
+.line ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.line li{display:grid;grid-template-columns:30px 1fr;align-items:center;background:#22232c;padding:6px 8px;font-size:17px;color:#fff}
+.line li span{color:#ffcf3f}
+.line li:first-child{background:#ffcf3f;color:#121318}.line li:first-child span{color:#121318}
+.line li.next{background:none;border:2px dashed #ffffff33;color:#9a9aa4}
+.labels{position:absolute;inset:0;pointer-events:none}
+.nm{position:absolute;transform:translate(-50%,-100%);font-family:'DotGothic16';font-size:12px;line-height:1;color:#fff;background:#121318d9;padding:2px 4px 3px;white-space:nowrap}
+.nm.top{font-size:14px;background:#ffcf3f;color:#121318}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#121318;font-weight:900;font-size:14px;padding:5px 9px;border-radius:3px;box-shadow:3px 3px 0 #121318;white-space:nowrap}
+.bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.place{position:absolute;font-family:DotGothic16;font-size:12px;white-space:nowrap;color:#ffffffbb}
+.place.plate{background:#3b3f4e;color:#fff;padding:1px 4px;font-size:11px}
+.place.plate.on{background:#ffcf3f;color:#121318}
+.place.zone{transform:translateX(-50%);color:#121318;background:#ffcf3fdd;padding:1px 5px;font-size:11px}
+.place.floor{transform:translateX(-50%);color:#fff;background:#121318cc;padding:1px 5px}
+.place.room{transform:translateX(-50%);color:#ffffffcc;letter-spacing:.2em}
+</style></head><body>
+<div class="intro"><h1>역할 드래프트 급식실 달리기 시안 (다듬은 판)</h1><p>4교시 종이 울리고 41초. 2층 교실에서 계단을 내려와 손을 씻고 급식실 줄에 서요. 줄 선 순서가 역할을 고르는 순서예요.</p></div>
+<div class="screen" id="screen">
+  <canvas id="c" width="400" height="225"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="hud"><b>2반 급식실 달리기<small>4교시 끝</small></b><span class="clock">12:30:41</span></div>
+  <div class="rank"><h2>실시간 순위<small>● LIVE</small></h2><ol id="rank"></ol><div class="foot"><b>4명</b> 줄 섰고 <b>20명</b> 달리는 중<br>마지막 한 명까지 들어와야 끝나요</div></div>
+</div>
+<script>
+const g = document.getElementById('c').getContext('2d'), labels = document.getElementById('labels')
+const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h) }
+const sprite = (x, y, rows, pal) => rows.forEach((r, j) => [...r].forEach((ch, i) => { const c = pal[ch]; if (c) rect(x + i, y + j, 1, 1, c) }))
+function tiles(x, y, w, h, a, b) { for (let i = 0; i < w; i += 6) for (let j = 0; j < h; j += 6) rect(x + i, y + j, Math.min(6, w - i), Math.min(6, h - j), ((i + j) / 6) % 2 ? a : b) }
+const WALL = '#5d6272', WALL_HI = '#7d8294'
+
+// ─ 바탕 ─
+rect(0, 0, 400, 225, '#262833')
+for (let x = 0; x < 400; x += 8) for (let y = 86; y < 166; y += 8) if ((x * 7 + y * 3) % 5 === 0) rect(x + 3, y + 2, 1, 1, '#33364a') // 중정 잔디 대신 어두운 바닥 점
+
+// ─ 2층 교실 3칸 (위에서 본 책상) ─
+function classroom(x, w, open) {
+  rect(x, 18, w, 26, '#c79a63'); for (let i = 0; i < w; i += 5) rect(x + i, 18, 1, 26, '#b88a55')
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) { const dx = x + 6 + c * 10, dy = 22 + r * 10; rect(dx, dy, 7, 4, '#e9e2d0'); rect(dx, dy + 4, 7, 1, '#9b8f75'); rect(dx + 2, dy + 6, 3, 2, '#5a6a8a') }
+  rect(x, 18, 1, 26, WALL); rect(x + w - 1, 18, 1, 26, WALL)
+  if (open) { rect(x + 34, 42, 18, 4, '#ffcf3f'); rect(x + 34, 41, 18, 1, '#ffe48a') }
+}
+classroom(8, 70, 0); classroom(80, 70, 1); classroom(152, 70, 0)
+rect(8, 17, 262, 1, WALL)
+
+// ─ 2층 복도 ─
+tiles(8, 46, 262, 34, '#dcd6c4', '#d2cbb7')
+rect(8, 42, 262, 4, WALL); rect(8, 80, 262, 4, WALL); rect(8, 84, 262, 1, '#1d1f27')
+for (let x = 20; x < 262; x += 30) { rect(x, 81, 16, 2, '#9fd4ff'); rect(x + 7, 81, 1, 2, '#fff') }  // 바깥 창
+for (let x = 228; x < 266; x += 6) { rect(x, 46, 5, 6, '#7f9bb8'); rect(x + 2, 48, 1, 2, '#cfd9e6') }   // 사물함
+// 걷기 구간 (선생님 앞): 바닥에 노란 사선
+for (let x = 176; x < 224; x += 6) { rect(x, 47, 3, 1, '#ffcf3f'); rect(x, 78, 3, 1, '#ffcf3f') }
+rect(176, 47, 1, 32, '#ffcf3f88'); rect(223, 47, 1, 32, '#ffcf3f88')
+
+// ─ 계단 ─
+rect(270, 42, 50, 170, WALL)
+for (let y = 46; y < 118; y += 5) { rect(273, y, 44, 4, '#ebe5d6'); rect(273, y + 4, 44, 1, '#aaa494'); rect(276, y + 1, 1, 2, '#ffcf3f55') }
+rect(273, 118, 44, 18, '#d9d3c1'); rect(273, 118, 44, 1, '#aaa494')  // 층계참
+for (let y = 136; y < 208; y += 5) { rect(273, y, 44, 4, '#ebe5d6'); rect(273, y + 4, 44, 1, '#aaa494') }
+rect(294, 46, 2, 162, '#8a6a3c'); rect(294, 46, 2, 1, '#c49a5e')   // 난간
+const arrow = (x, y) => { rect(x + 2, y, 2, 5, '#ffffff66'); rect(x, y + 4, 6, 1, '#ffffff66'); rect(x + 1, y + 5, 4, 1, '#ffffff66'); rect(x + 2, y + 6, 2, 1, '#ffffff66') }
+arrow(306, 92); arrow(281, 170)
+
+// ─ 1층 복도 ─
+tiles(104, 172, 170, 34, '#dcd6c4', '#d2cbb7')
+rect(104, 168, 170, 4, WALL); rect(104, 206, 170, 4, WALL)
+for (let x = 120; x < 262; x += 30) { rect(x, 207, 16, 2, '#9fd4ff'); rect(x + 7, 207, 1, 2, '#fff') }
+// 세면대 (급식실 문 옆, 벽에 붙은 개수대 + 수도꼭지 3개)
+rect(110, 172, 30, 6, '#e3e8ee'); rect(111, 173, 28, 3, '#9fd3ff'); rect(110, 178, 30, 1, '#8f99a5')
+for (const x of [115, 124, 133]) { rect(x, 170, 2, 4, '#b7c0ca'); rect(x, 173, 1, 1, '#d8f0ff') }
+// 젖은 바닥 + 표지판
+rect(208, 191, 32, 4, '#7cc4ff'); rect(212, 190, 20, 1, '#b9e1ff'); rect(236, 195, 6, 1, '#7cc4ff')
+sprite(244, 180, ['..Y..', '.YKY.', '.YKY.', 'YYYYY', 'Y...Y'], { Y: '#ffcf3f', K: '#121318' })
+
+// ─ 급식실 ─
+rect(4, 98, 104, 122, WALL)
+tiles(8, 102, 96, 114, '#f4f0e6', '#ebe5d6')
+rect(104, 176, 4, 28, '#ffcf3f'); rect(103, 176, 1, 28, '#ffe48a')                // 문
+// 메뉴 칠판
+rect(44, 102, 56, 15, '#2f5a45'); rect(43, 101, 58, 1, '#9a6a3c'); rect(43, 117, 58, 2, '#9a6a3c')
+// 배식대: 유리 칸막이 + 반찬통
+rect(10, 104, 24, 104, '#aeb9c4'); rect(10, 104, 24, 1, '#dfe6ec')
+const dishes = ['#f7f7f2', '#e8873a', '#d6452f', '#7fb24a', '#f4d35e', '#c98a3a']
+dishes.forEach((c, i) => { const y = 120 + i * 14; rect(13, y, 18, 10, '#7f8a96'); rect(14, y + 1, 16, 8, c); rect(14, y + 1, 16, 1, '#ffffff66') })
+rect(33, 112, 1, 96, '#d8f0ffaa')                                               // 칸막이 유리
+rect(14, 106, 12, 10, '#8a8f9e'); rect(13, 105, 14, 2, '#6b6f7e'); rect(15, 107, 10, 3, '#f1e3c0')  // 국솥
+for (const [x, y] of [[16, 100], [20, 97], [23, 101], [18, 94]]) rect(x, y, 2, 3, '#ffffffbb')
+// 조리사님 (배식대 뒤)
+sprite(36, 104, ['.WWWW.', 'WWWWWW', '.SSSS.', '.KSSK.', '.SSSS.', 'WWWWWW', 'WWWWWW', 'WWWWWW'], { W: '#fff', S: '#f3cfaa', K: '#1b1b20' })
+rect(30, 110, 6, 1, '#8a8f9e'); rect(29, 109, 2, 3, '#8a8f9e')                   // 국자
+// 식탁 + 의자
+for (const y of [128, 154, 180]) { rect(58, y, 40, 10, '#c99a5e'); rect(58, y + 10, 40, 2, '#8a6638'); for (let x = 60; x < 96; x += 8) { rect(x, y - 4, 5, 3, '#7f9bb8'); rect(x, y + 13, 5, 3, '#7f9bb8') } }
+// 식판 더미·수저통
+for (let i = 0; i < 7; i++) rect(86, 208 - i * 2, 14, 1, i % 2 ? '#aeb6bf' : '#d0d7de')
+rect(76, 202, 6, 7, '#8a8f9e'); for (const x of [77, 79, 80]) rect(x, 199, 1, 3, '#e6e6e6')
+
+// ─ 사람 ─
+const HAIR = ['#2b1d16', '#3a2a20', '#1d1d24', '#5a3a26', '#6b4a32']
+const shadow = (x, y) => { rect(x + 1, y + 11, 7, 2, '#00000030') }
+function kid(x, y, i, frame = 0, tray = 0) {       // x,y = 왼쪽 위
+  const long = i % 3 === 1, gym = i % 4 === 2
+  const H = HAIR[i % 5], T = gym ? '#2c3a6b' : '#fff', R = gym ? '#fff' : '#d63b3b', A = gym ? '#2c3a6b' : '#2c3550'
+  shadow(x, y)
+  const legs = tray ? ['..A..A..', '..A..A..', '.BB..BB.'] : frame ? ['.AA..A..', '.A...AA.', 'BB....B.'] : ['..A..AA.', '.AA...A.', '.B....BB']
+  const rows = ['..HHHH..', '.HHHHHH.', long ? 'HHSSSSHH' : '.HSSSSH.', long ? 'HSKSSKSH' : '.SKSSKS.', long ? 'H.SSSS.H' : '..SSSS..',
+    '.TTRRTT.', tray ? '.TTTTTT.' : 'STTTTTTS', '.TTTTTT.', ...legs]
+  sprite(x, y, rows, { H, S: '#f3cfaa', K: '#1b1b20', T, R, A, B: '#1b1b20' })
+  if (tray) { rect(x - 2, y + 6, 12, 3, '#c9d0d8'); rect(x - 2, y + 9, 12, 1, '#8f99a5'); rect(x - 1, y + 7, 3, 1, '#fff'); rect(x + 3, y + 7, 3, 1, '#e8873a'); rect(x + 7, y + 7, 2, 1, '#d6452f'); rect(x - 3, y + 7, 1, 2, '#f3cfaa'); rect(x + 10, y + 7, 1, 2, '#f3cfaa') }
+}
+const speed = (x, y, dir) => { for (const [dy, len] of [[3, 5], [6, 7], [9, 4]]) rect(dir > 0 ? x - len - 1 : x + 9, y + dy, len, 1, '#ffffff88') }
+function fallen(x, y, i) {
+  rect(x + 1, y + 9, 18, 2, '#00000030')
+  rect(x + 4, y + 4, 10, 5, '#fff'); rect(x + 6, y + 6, 2, 1, '#d63b3b'); rect(x + 14, y + 4, 5, 5, HAIR[i % 5]); rect(x, y + 4, 4, 2, '#2c3550'); rect(x, y + 7, 4, 2, '#2c3550'); rect(x - 2, y + 4, 2, 2, '#1b1b20'); rect(x - 2, y + 7, 2, 2, '#1b1b20')
+  for (const [a, b] of [[6, -1], [11, -3], [16, 0], [9, 1]]) rect(x + a, y + b, 1, 1, '#ffcf3f')
+}
+function teacher(x, y) {
+  shadow(x, y)
+  sprite(x, y, ['..KKKK..', '.KKKKKK.', '.KSSSSK.', '.SGSSGS.', '..SMMS..', '.CCCCCC.', 'SCCCCCCS', '.CCCCCC.', '.PP..PP.', '.PP..PP.', '.BB..BB.'],
+    { K: '#2b2b2b', S: '#f3cfaa', G: '#1b1b20', M: '#b5523b', C: '#3f7d5a', P: '#3b3b46', B: '#1b1b20' })
+  rect(x + 8, y + 5, 2, 1, '#f3cfaa'); rect(x + 10, y + 3, 1, 3, '#ffcf3f')     // 들어 올린 손 + 호루라기 줄
+}
+
+const queue = [['최유나', 3], ['서지안', 11], ['김하늘', 0], ['류소율', 17]]
+const qpos = [[40, 120], [40, 136], [40, 152], [40, 168]]
+// [이름, x, y, 프레임, 방향(+1 오른쪽, -1 왼쪽, 0 멈춤)]
+const runners = [
+  ['윤지호', 124, 172, 0, 0], ['박서준', 146, 186, 0, -1], ['한예린', 166, 178, 1, -1], ['정민재', 192, 188, 0, -1],
+  ['고은호', 300, 172, 0, 0], ['황준서', 280, 150, 1, 0], ['이도윤', 300, 108, 1, 0], ['강서아', 282, 86, 0, 0], ['장하린', 304, 62, 1, 0],
+  ['임도현', 246, 58, 1, 1], ['오시우', 214, 66, 0, 0], ['신유찬', 188, 54, 1, 0], ['권나은', 160, 62, 0, 1], ['안채원', 142, 52, 1, 1], ['송하준', 124, 66, 0, 1], ['전우진', 108, 54, 1, 1],
+  ['홍다인', 96, 28, 0, 0], ['문서윤', 114, 30, 1, 0], ['양태민', 132, 28, 0, 0]]
+qpos.forEach(([x, y], i) => kid(x, y, queue[i][1], 0, 1))
+runners.forEach(([n, x, y, f, dir], i) => { kid(x, y, i + 2, f); if (dir) speed(x, y, dir) })
+fallen(214, 180, 23); teacher(198, 47)
+for (const [a, b] of [[-1, -2], [3, -4], [6, -1], [1, -6]]) { rect(124 + a, 172 + b, 2, 2, '#ffffff'); rect(124 + a, 172 + b, 1, 1, '#d8f0ff') }  // 비누 거품
+
+// ─ 이름표·말풍선 ─
+const put = (html, cls, x, y) => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; el.style.left = x / 4 + '%'; el.style.top = y / 2.25 + '%'; labels.append(el); return el }
+qpos.forEach(([x, y], i) => put(`${i + 1}. ${queue[i][0]}`, 'nm top', x + 4, y - 1))
+runners.forEach(([n, x, y]) => put(n, 'nm', x + 4, y - 1))
+put('배수아', 'nm', 222, 178)
+put('으악!', 'bub', 236, 168)
+put('뛰지 마!', 'bub', 202, 40)
+put('줄 서세요~', 'bub', 39, 101)
+put('<b>오늘의 메뉴</b><br>돈가스 쌀밥 미역국', 'menu', 72, 103)
+const place = (t, x, y, cls = '') => put(t, 'place ' + cls, x, y)
+place('2-1', 11, 19, 'plate'); place('2-2', 83, 19, 'plate on'); place('2-3', 155, 19, 'plate')
+place('걷기 구간', 200, 80, 'zone'); place('손 씻기', 125, 179, 'zone'); place('미끄럼 주의', 224, 197, 'zone')
+place('2층', 296, 44, 'floor'); place('1층', 296, 199, 'floor'); place('급식실', 40, 211, 'room')
+
+// ─ 실시간 순위 ─
+const rows = queue.map(([n]) => [n, '급식실 줄', '', 'in']).concat([
+  ['윤지호', '손 씻는 중', '▲1'], ['박서준', '1층 복도'], ['한예린', '1층 복도', '▲2'], ['정민재', '1층 복도'], ['배수아', '미끄러짐', '▼4'],
+  ['고은호', '계단'], ['황준서', '계단'], ['이도윤', '계단'], ['강서아', '계단', '▼1'], ['장하린', '계단'], ['임도현', '2층 복도'],
+  ['오시우', '걷기 구간', '▼2'], ['신유찬', '걷기 구간'], ['권나은', '2층 복도', '▲1'], ['안채원', '2층 복도'], ['송하준', '2층 복도'], ['전우진', '2층 복도'],
+  ['홍다인', '교실 탈출 중'], ['문서윤', '교실 탈출 중'], ['양태민', '교실 탈출 중']])
+document.getElementById('rank').innerHTML = rows.map(([n, w, mv, cls], k) =>
+  `<li class="${cls || ''}"><span>${k + 1}</span><b>${n}${mv ? `<i class="${mv[0] === '▲' ? 'up' : 'dn'}">${mv}</i>` : ''}</b><em>${w}</em></li>`).join('')
+</script>
+</body></html>

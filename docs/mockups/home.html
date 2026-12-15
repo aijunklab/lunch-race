@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Black+Han+Sans&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#16161a;color:#eee;font-family:Pretendard,sans-serif;padding:36px 0 60px}
+.intro{max-width:1240px;margin:0 auto 22px;padding:0 20px}
+.intro h1{font-size:26px;margin:0 0 6px;font-weight:800}
+.intro p{margin:0;color:#a4a4ad;font-size:15px}
+.screen{max-width:1200px;margin:0 auto;aspect-ratio:16/9;position:relative;overflow:hidden;display:grid;grid-template-rows:8.5% 1fr;
+  background:#b98a55;background-image:radial-gradient(#a87a48 1px,#0000 1.5px),radial-gradient(#c99a63 1px,#0000 1.5px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
+.hud{display:flex;align-items:center;justify-content:space-between;padding:0 2%;background:#121318;border-bottom:3px solid #ffcf3f}
+.hud b{font-family:'Black Han Sans';font-weight:400;font-size:26px;color:#fff}
+.hud b small{font-family:'DotGothic16';font-size:15px;color:#ffcf3f;margin-left:14px}
+.gear{width:34px;height:34px;display:grid;place-items:center;background:none;border:0;color:#4a4c58;font-size:22px;cursor:pointer}
+.board{display:grid;grid-template-columns:27% 1fr 27%;gap:22px;padding:22px 26px 26px;border:10px solid #8a6638;border-top:0;min-height:0}
+.paper{background:#fffdf6;color:#121318;position:relative;padding:22px 18px 16px;box-shadow:3px 4px 0 #00000033;display:flex;flex-direction:column;min-height:0}
+.paper::before{content:"";position:absolute;top:-8px;left:50%;width:70px;height:18px;margin-left:-35px;background:#ffcf3f99;transform:rotate(-3deg)}
+.paper h2{margin:0 0 10px;font-family:'Black Han Sans';font-weight:400;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}
+.paper h2 small{font-family:'DotGothic16';font-size:14px;color:#3f7d5a}
+.cls{display:flex;gap:6px;margin-bottom:10px}
+.cls button{font:700 15px Pretendard;padding:6px 12px;border:2px solid #121318;background:#fff;color:#121318}
+.cls button.on{background:#121318;color:#ffcf3f}
+.names{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:0 10px;font-size:14.5px;font-weight:600;border-top:2px solid #121318;padding-top:6px;
+  background:repeating-linear-gradient(#0000 0 calc(100%/12 - 1px),#9fc3e6 calc(100%/12 - 1px) calc(100%/12))}
+.names span{display:flex;align-items:center;gap:6px}
+.names span i{font-style:normal;font-family:'DotGothic16';color:#8d8e99;font-size:12px;width:16px}
+.paper .act{margin-top:10px;font:700 14px Pretendard;color:#3f4250;text-align:center;border:2px dashed #b6b9c4;padding:7px}
+
+/* 식단표 = 오늘 고를 것 */
+.menu{background:#fffdf6}
+.menu table{width:100%;border-collapse:collapse;font-size:15px}
+.menu td{border:2px solid #121318;padding:9px 10px;vertical-align:top}
+.menu tr.on td{background:#fff2b8}
+.menu td:first-child{width:36px;text-align:center;font-family:'DotGothic16';font-size:18px}
+.menu tr.on td:first-child{background:#121318;color:#ffcf3f}
+.menu td b{display:block;font-size:18px;font-weight:900;margin-bottom:3px}
+.menu td em{font-style:normal;font-size:13px;color:#5d6070;line-height:1.5}
+.menu td.n{width:84px;text-align:right;font-family:'DotGothic16';font-size:13px;color:#3f4250;white-space:nowrap}
+.menu .ok{margin-top:auto;padding-top:12px;font-weight:800;font-size:15px;color:#2f7d4a;display:flex;align-items:center;gap:8px}
+.menu .ok i{font-style:normal;background:#2f7d4a;color:#fff;font-family:'DotGothic16';padding:2px 7px}
+.menu .add{margin-top:10px;font:700 14px Pretendard;color:#3f4250;border:2px dashed #b6b9c4;padding:7px;text-align:center}
+
+/* 종 */
+.bellbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2f5a45;border:6px solid #8a6638;box-shadow:3px 4px 0 #00000033;color:#fff;padding:18px;text-align:center}
+.bellbox canvas{width:150px;height:150px;image-rendering:pixelated}
+.bell{font-family:'Black Han Sans';font-size:34px;color:#121318;background:#ffcf3f;border:0;padding:14px 26px;box-shadow:0 6px 0 #b8861a;cursor:pointer}
+.bellbox p{margin:0;font-size:14px;color:#cfe3d6;line-height:1.5}
+.bellbox .cnt{font-family:'DotGothic16';font-size:15px;color:#ffcf3f}
+</style></head><body>
+<div class="intro"><h1>역할 드래프트 첫 화면 시안</h1><p>교실 게시판이에요. 왼쪽 명단, 가운데 식단표처럼 생긴 오늘 고를 것, 오른쪽 종이에요. 오른쪽 위 작은 톱니는 선생님 비밀 설정이에요.</p></div>
+<div class="screen">
+  <div class="hud"><b>급식실 달리기<small>역할 드래프트</small></b><button class="gear" aria-label="선생님 설정">⚙</button></div>
+  <div class="board">
+    <div class="paper">
+      <h2>우리 반 명단<small>24명</small></h2>
+      <div class="cls"><button>1반</button><button class="on">2반</button><button>3반</button><button>+</button></div>
+      <div class="names" id="names"></div>
+      <div class="act">명단 붙여넣기</div>
+    </div>
+    <div class="paper menu">
+      <h2>오늘 고를 것<small>식단표에서 하나 골라요</small></h2>
+      <table>
+        <tr class="on"><td>1</td><td><b>1인 1역</b><em>칠판 지우기 분리수거 우유 당번 출석부 창문 열기 외 7개</em></td><td class="n">12개<br>24자리</td></tr>
+        <tr><td>2</td><td><b>사회 발표 주제</b><em>지역 축제 전통 시장 우리 동네 지도 외 5개</em></td><td class="n">8개<br>24자리</td></tr>
+        <tr><td>3</td><td><b>청소 구역</b><em>교실 앞 교실 뒤 복도 계단 외 2개</em></td><td class="n">6개<br>24자리</td></tr>
+        <tr><td>4</td><td><b>체육대회 종목</b><em>줄다리기 계주 피구 외 3개</em></td><td class="n">6개<br>20자리</td></tr>
+      </table>
+      <div class="add">새 묶음 만들기</div>
+      <div class="ok"><i>24 = 24</i>자리 수와 학생 수가 맞아요</div>
+    </div>
+    <div class="bellbox">
+      <div class="cnt">2반 1인 1역</div>
+      <canvas id="bell" width="20" height="20"></canvas>
+      <button class="bell">종 울리기</button>
+      <p>종이 울리면 2-2반 문이 열리고<br>급식실 달리기가 시작돼요</p>
+    </div>
+  </div>
+</div>
+<script>
+const names = ['김하늘','박서준','이도윤','최유나','정민재','강서아','윤지호','장하린','임도현','한예린','오시우','서지안','신유찬','권나은','황준서','안채원','송하준','류소율','전우진','홍다인','고은호','문서윤','양태민','배수아']
+document.getElementById('names').innerHTML = names.map((n, i) => `<span><i>${i + 1}</i>${n}</span>`).join('')
+// 픽셀 학교 종
+const g = document.getElementById('bell').getContext('2d')
+const rows = ['.........NN.........', '........NNNN........', '.......YYYYYY.......', '......YYWYYYYY......', '.....YYWYYYYYYY.....', '.....YYWYYYYYYY.....', '....YYYYYYYYYYYY....', '....YYYYYYYYYYYY....', '...YYYYYYYYYYYYYY...', '...YYYYYYYYYYYYYY...', '..YYYYYYYYYYYYYYYY..', '..DDDDDDDDDDDDDDDD..', '.........NN.........', '........NNNN........',
+  '..W..............W..', '.W................W.', 'W..................W']
+const P = { N: '#3b3f4e', Y: '#ffcf3f', W: '#ffffff', D: '#c9961f' }
+rows.forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(i, j + 1, 1, 1) } }))
+</script>
+</body></html>
