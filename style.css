@@ -1,3 +1,7 @@
+/* 글꼴은 폴더 안 fonts/ 에서 읽는다(학교망에서 외부 글꼴이 막혀도 똑같이 보이게). 모두 OFL 라이선스 */
+@font-face{font-family:Pretendard;src:url(fonts/PretendardVariable.woff2) format('woff2-variations'),url(fonts/PretendardVariable.woff2) format('woff2');font-weight:45 920;font-display:swap}
+@font-face{font-family:'Black Han Sans';src:url(fonts/BlackHanSans-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'DotGothic16';src:url(fonts/DotGothic16-Regular.ttf) format('truetype');font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#16161a;color:#eee;font-family:Pretendard,sans-serif}
 body{display:grid;place-items:center}
@@ -343,3 +347,12 @@ body.pv .pv-page.fill{height:273mm;min-height:0}
 #pick .dish b,.byitem h3,.pv-card h3,.pv-order em{word-break:keep-all}
 .tickets li em{flex:1 1 0;justify-content:flex-end;text-align:right;white-space:normal;word-break:keep-all;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;align-self:center;padding-left:calc(6*var(--u))}
 .tickets li em.free{display:flex}
+#paste-count.over{color:#c0392b;font-weight:800}
+
+/* 고르기: 랜덤 */
+#pick .now .rnd{margin-top:8px;font:800 15px Pretendard;padding:6px 14px;background:#ffcf3f;color:#121318;border:0;box-shadow:0 3px 0 #b8861a;cursor:pointer}
+#pick .now .rnd:disabled{opacity:.5;cursor:default}
+#pick .now .rnd:focus-visible,#pick .line .tools button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pick .line .tools{flex-wrap:wrap}
+#pick .line .tools #pk-rest{flex-basis:100%;order:-1;background:#2f5a45;border-color:#2f5a45;color:#fff}
+#pick .line li em i{font-style:normal;font-size:10px;margin-left:4px;padding:0 3px;background:#ffcf3f;color:#121318}

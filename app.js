@@ -57,24 +57,36 @@ $('bundles').addEventListener('click', (e) => {
 $('add-bundle').addEventListener('click', () => openBundle(null))
 
 // ─ 반 명단 고치기 ─
-const splitNames = (t) => t.split('\n').map((s) => s.split('\t')[0].trim()).filter(Boolean).slice(0, 80)
-const pasteCount = () => { $('paste-count').textContent = splitNames($('paste-text').value).length + '명' }
+const splitNames = (t) => t.split('\n').map((s) => s.split('\t')[0].trim()).filter(Boolean)
+const pasteCount = () => {
+  const n = splitNames($('paste-text').value).length, over = n > Draw.MAX_STUDENTS
+  $('paste-count').textContent = over ? n + '명 (' + Draw.MAX_STUDENTS + '명까지만 저장돼요)' : n + '명'
+  $('paste-count').classList.toggle('over', over)
+}
 function openClass() {
   $('cls-name').value = cur().name; $('paste-text').value = cur().students.join('\n'); pasteCount()
-  $('cls-del').hidden = store.classes.length < 2
+  $('cls-del').hidden = store.classes.length < 2   // 반이 하나면 못 지운다
   $('paste').returnValue = ''; $('paste').showModal(); $('paste-text').focus()
 }
 $('paste-open').addEventListener('click', openClass)
 $('paste-text').addEventListener('input', pasteCount)
+// 반 이름 칸에서 Enter는 저장 (폼 기본 버튼이 '지우기'나 '취소'가 되지 않게)
+$('cls-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('paste').close('ok') } })
+$('cls-del').addEventListener('click', () => {
+  const c = cur()
+  if (!confirm(c.name + '을(를) 지울까요? 명단과 지난 결과도 함께 지워져요.')) return
+  // 반을 지우면 그 반 아이 이름이 남는 곳(지난 결과, 하던 것, 결석, 비밀 설정)을 모두 지운다
+  store.classes = store.classes.filter((x) => x !== c); delete store.secret[c.id]; delete store.absent.byClass[c.id]
+  store.history = store.history.filter((h) => h.cls !== c.id)
+  if (store.progress && store.progress.cls === c.id) store.progress = null
+  store.current.cls = store.classes[0].id
+  save(); $('paste').close(); renderHome()
+})
 $('paste').addEventListener('close', () => {
-  const r = $('paste').returnValue, c = cur()
-  if (r === 'del') {
-    if (!confirm(c.name + '을(를) 지울까요? 명단도 함께 지워져요.')) return
-    store.classes = store.classes.filter((x) => x !== c); delete store.secret[c.id]; store.current.cls = store.classes[0].id
-  } else if (r === 'ok') {
-    c.name = $('cls-name').value.trim().slice(0, 20) || c.name
-    c.students = splitNames($('paste-text').value)
-  } else return
+  if ($('paste').returnValue !== 'ok') return
+  const c = cur()
+  c.name = $('cls-name').value.trim().slice(0, 20) || c.name
+  c.students = splitNames($('paste-text').value).slice(0, Draw.MAX_STUDENTS)
   save(); renderHome()
 })
 
@@ -99,7 +111,7 @@ function openBundle(b) {
   $('bundle').querySelector('form').append($('icons'))   // 목록을 비우기 전에 아이콘 줄을 빼 둔다
   $('bd-items').innerHTML = ''
   for (const it of b ? b.items : [{ name: '', seats: 1, icon: 'star' }]) $('bd-items').append(itemRow(it))
-  $('bd-del').hidden = !b || store.bundles.length < 2
+  $('bd-del').hidden = !b || store.bundles.filter((x) => !x.orderOnly).length < 2   // 고를 묶음은 하나는 남긴다
   $('bd-err').textContent = ''; $('icons').hidden = true; bundleSum()
   $('bundle').showModal(); $('bd-name').focus()
 }
@@ -199,7 +211,7 @@ $('mute').addEventListener('click', () => { Race.setMuted(!Race.isMuted()); $('m
 let R = null, view = 'order', sel = null
 const nameOf = (id) => (id[0] === 's' ? R.names : R.absent)[+id.slice(1)]
 const pendingIds = () => !R.items.length ? [] : [...R.order, ...R.absent.map((_, i) => 'a' + i)].filter((id) => R.picks[id] == null)
-const chip = (id, extra = '') => '<button class="chip' + (sel === id ? ' sel' : '') + '" data-id="' + id + '">' + esc(nameOf(id)) + extra + '</button>'
+const chip = (id, extra = '') => '<button class="chip' + (sel === id ? ' sel' : '') + '" data-id="' + esc(id) + '">' + esc(nameOf(id)) + extra + '</button>'
 function showResult(e) { R = e; sel = null; view = 'order'; $('v-item').hidden = $('v-order').hidden = !e.items.length; show('result'); renderResult() }
 function renderResult() {
   const pend = pendingIds(), n = R.order.length
@@ -214,14 +226,14 @@ function renderResult() {
     el.style.setProperty('--h', 'calc(' + (space / rows) + ' * var(--u))')
     el.innerHTML = R.order.map((id, k) => {
       const p = R.picks[id]
-      return '<li class="' + (k < 3 ? 'top' : '') + '"><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (!R.items.length ? '' : '<em class="' + (p == null ? 'free' : '') + '">' + (p == null ? '<button class="chip" data-id="' + id + '">자유 배정</button>' : esc(R.items[p].name)) + '</em>') + '</li>'
+      return '<li class="' + (k < 3 ? 'top' : '') + '"><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (!R.items.length ? '' : '<em class="' + (p == null ? 'free' : '') + '">' + (p == null ? '<button class="chip" data-id="' + esc(id) + '">자유 배정</button>' : esc(R.items[p].name)) + '</em>') + '</li>'
     }).join('')
   } else {
     const m = R.items.length, cols = m <= 3 ? m : m <= 8 ? 4 : m <= 10 ? 5 : 6, rows = Math.ceil(m / cols), el = $('byitem')
     el.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
     el.innerHTML = R.items.map((it, i) => {
       const who = Object.keys(R.picks).filter((id) => R.picks[id] === i).sort((x, y) => R.order.indexOf(x) - R.order.indexOf(y))
-      return '<div class="card' + (sel ? ' target' : '') + '" data-i="' + i + '"><h3><canvas data-icon="' + it.icon + '"></canvas>' + esc(it.name) + '<small>' + who.length + '/' + it.seats + '</small></h3><div class="who">' + who.map((id) => chip(id, id[0] === 'a' ? '<i>결석</i>' : '')).join('') + '</div></div>'
+      return '<div class="card' + (sel ? ' target' : '') + '" data-i="' + i + '"><h3><canvas data-icon="' + esc(it.icon) + '"></canvas>' + esc(it.name) + '<small>' + who.length + '/' + it.seats + '</small></h3><div class="who">' + who.map((id) => chip(id, id[0] === 'a' ? '<i>결석</i>' : '')).join('') + '</div></div>'
     }).join('')
     for (const c of el.querySelectorAll('canvas[data-icon]')) Pick.icon(c, Pick.SPR[c.dataset.icon] || Pick.SPR.star)
   }
@@ -257,7 +269,7 @@ function renderPrint() {
     const left = [...R.order, ...ab].filter((id) => R.picks[id] == null)
     h += '<div class="pv-page fill">' + head('급식실 달리기로 정했어요') + '<div class="pv-poster' + (k <= 6 ? ' big' : '') + '" style="--pc:' + pc + '">' + R.items.map((it, i) => {
       const who = [...R.order, ...ab].filter((id) => R.picks[id] === i)
-      return '<div class="pv-card"><h3><canvas data-icon="' + it.icon + '"></canvas><span>' + esc(it.name) + '</span></h3><ul>' + (who.map((id) => '<li>' + esc(nameOf(id)) + '</li>').join('') || '<li class="none">비어 있음</li>') + '</ul></div>'
+      return '<div class="pv-card"><h3><canvas data-icon="' + esc(it.icon) + '"></canvas><span>' + esc(it.name) + '</span></h3><ul>' + (who.map((id) => '<li>' + esc(nameOf(id)) + '</li>').join('') || '<li class="none">비어 있음</li>') + '</ul></div>'
     }).join('') + '</div>' + (left.length ? '<p class="pv-absent"><b>아직 안 정함</b>' + left.map((id) => esc(nameOf(id))).join(', ') + '</p>' : '') + '</div>'
     h += '<div class="pv-page">' + head('급식 줄 순서') + orderList + absentLine + '</div>'
   } else h += '<div class="pv-page">' + head('급식실 달리기로 정했어요') + orderList + absentLine + '</div>'
@@ -282,7 +294,9 @@ if (store.progress) {
   const p = store.progress, done = Object.keys(p.pick ? p.pick.picks : {}).length
   $('resume-what').textContent = p.title + ' ' + p.bname + (p.phase === 'race' ? ' 경주 중이었어요. 경주를 처음부터 다시 보여 줘요(결과는 같아요).' : ' 고르는 중이었어요. ' + p.names.length + '명 중 ' + done + '명이 골랐어요.')
   $('resume').addEventListener('close', () => {
-    if ($('resume').returnValue !== 'yes') { Draw.saveProgress(store, null); save(); return }
+    const r = $('resume').returnValue
+    if (r === 'no') { Draw.saveProgress(store, null); save(); return }
+    if (r !== 'yes') return   // Esc로 닫으면 지우지 않고 다음에 다시 묻는다
     if (p.phase === 'race') startRace(p); else startPick(p)
   }, { once: true })
   $('resume').showModal()

@@ -88,14 +88,41 @@ const Pick = (() => {
       $('pk-line').innerHTML = st.order.map((x, j) => {
         const p = st.picks[x], isFree = free.includes(x)
         const cls = p != null ? 'done' : x === id ? 'now' : isFree ? 'free' : ''
-        return '<li class="' + cls + '"><span>' + (j + 1) + '</span>' + esc(names[x]) + '<em>' + (p != null ? esc(st.items[p].name) : x === id ? '고르는 중' : isFree ? '자유 배정' : '') + '</em></li>'
+        return '<li class="' + cls + '"><span>' + (j + 1) + '</span>' + esc(names[x]) + '<em>' + (p != null ? esc(st.items[p].name) + ((st.random || []).includes(x) ? '<i>랜덤</i>' : '') : x === id ? '고르는 중' : isFree ? '자유 배정' : '') + '</em></li>'
       }).join('')
       const doneN = Object.keys(st.picks).length
       $('pk-foot').innerHTML = '<b>' + doneN + '명</b> 골랐고 <b>' + (n - doneN - free.length) + '명</b> 남았어요'
-      $('pk-undo').disabled = st.cursor === 0
+      $('pk-undo').disabled = st.cursor === 0 || rolling
+      $('pk-rnd').hidden = !id; $('pk-rnd').disabled = rolling
+      $('pk-rest').hidden = !id; $('pk-rest').disabled = rolling
       $('pk-done').hidden = !!id
     }
+    // 이 아이 랜덤: 반찬통이 잠깐 번갈아 반짝이다가 한 곳에 멈춘다
+    let rolling = false
+    $('pk-rnd').onclick = () => {
+      if (rolling || Draw.current(st) == null) return
+      const next = Draw.chooseRandom(st), land = next.picks[Draw.current(st)]
+      const open = [...counter.children].map((d, i) => i).filter((i) => Draw.left(st, i) > 0)
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches
+      rolling = true; render()
+      // 12번 반짝이고 마지막 반짝임이 정해진 칸에 오도록 시작 칸을 맞춘다 (약 1초)
+      const steps = quiet ? 0 : 12, L = open.length, off = ((open.indexOf(land) - (steps - 1)) % L + L) % L
+      let k = 0
+      const tick = () => {
+        for (const d of counter.children) d.classList.remove('hot')
+        if (k < steps) { counter.children[open[(k + off) % L]].classList.add('hot'); k++; return setTimeout(tick, k === steps ? 260 : 45 + k * 7) }
+        rolling = false; st = next; lastGot = land; render(); onChange && onChange(st)
+      }
+      tick()
+    }
+    $('pk-rest').onclick = () => {
+      if (rolling || Draw.current(st) == null) return
+      const n = st.order.length - st.cursor
+      if (!confirm('남은 ' + n + '명을 모두 랜덤으로 정할까요? 되돌리기로 한 명씩 되돌릴 수 있어요.')) return
+      st = Draw.randomRest(st); render(); onChange && onChange(st)
+    }
     counter.onclick = (e) => {
+      if (rolling) return
       const d = e.target.closest('.dish'); if (!d || d.disabled) return
       const next = Draw.choose(st, +d.dataset.i); if (next === st) return
       st = next; lastGot = +d.dataset.i; render(); onChange && onChange(st)

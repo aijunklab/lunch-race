@@ -148,7 +148,7 @@ const Draw = (() => {
   }
 
   // ─ 고르기: 상태는 바꾸지 않고 새 객체를 돌려준다(되돌리기·이어하기 저장이 쉽게) ─
-  const newPick = (order, items) => ({ order: order.slice(), items: items.map((it) => ({ ...it })), picks: {}, cursor: 0 })
+  const newPick = (order, items) => ({ order: order.slice(), items: items.map((it) => ({ ...it })), picks: {}, cursor: 0, random: [] })
   const left = (st, i) => st.items[i].seats - Object.values(st.picks).filter((v) => v === i).length
   const seatsLeft = (st) => st.items.reduce((s, _, i) => s + left(st, i), 0)
   const current = (st) => (st.cursor < st.order.length && seatsLeft(st) > 0 ? st.order[st.cursor] : null)
@@ -162,7 +162,20 @@ const Draw = (() => {
     if (st.cursor === 0) return st
     const id = st.order[st.cursor - 1], picks = { ...st.picks }
     delete picks[id]
-    return { ...st, picks, cursor: st.cursor - 1 }
+    return { ...st, picks, cursor: st.cursor - 1, random: (st.random || []).filter((x) => x !== id) }
+  }
+  // 랜덤: 남은 자리 하나하나가 같은 확률(자리가 많이 남은 항목이 더 잘 나온다)
+  function chooseRandom(st, rand = Math.random) {
+    const id = current(st); if (id == null) return st
+    let r = rand() * seatsLeft(st), i = 0
+    for (; i < st.items.length; i++) { const l = Math.max(0, left(st, i)); if (r < l) break; r -= l }
+    const next = choose(st, Math.min(i, st.items.length - 1))
+    if (next === st) { const any = st.items.findIndex((_, k) => left(st, k) > 0); return any < 0 ? st : { ...choose(st, any), random: [...(st.random || []), id] } }
+    return { ...next, random: [...(st.random || []), id] }
+  }
+  function randomRest(st, rand = Math.random) {
+    while (current(st) != null) st = chooseRandom(st, rand)
+    return st
   }
   // 선생님이 직접 넣기: 자리 수를 넘겨도 된다(마감된 항목 포함). i가 null이면 빼기
   function assign(st, id, i) {
@@ -186,7 +199,22 @@ const Draw = (() => {
     secret: {}, absent: { date: '', byClass: {} }, current: { cls: 'c2', bundle: 'b1' }, history: [], progress: null })
   const str = (v) => (typeof v === 'string' ? v.trim() : '')
   const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v)
-  const names = (a) => (Array.isArray(a) ? a.map(str).filter(Boolean).slice(0, 80) : [])
+  const MAX_STUDENTS = 38   // 경주 화면 급식실 자리(줄 8 + 식탁 30)
+  const names = (a) => (Array.isArray(a) ? a.map(str).filter(Boolean).slice(0, MAX_STUDENTS) : [])
+  const cleanItems = (a) => (Array.isArray(a) ? a : []).filter((x) => isObj(x) && str(x.name)).slice(0, 24).map((x) => it(str(x.name).slice(0, 20), Math.min(60, Math.max(1, Math.round(+x.seats) || 1)), ICONS.includes(x.icon) ? x.icon : 'star'))
+  // 지난 결과 하나: 모양이 어긋나면 버린다(화면에 그대로 그리는 값이라)
+  function cleanHistory(e) {
+    if (!isObj(e) || !str(e.id) || !/^\d{4}-\d{2}-\d{2}$/.test(e.date) || !Array.isArray(e.names) || !e.names.length || !e.names.every((x) => typeof x === 'string')) return null
+    const n = e.names.length, ids = e.names.map((_, i) => 's' + i)
+    if (!Array.isArray(e.order) || e.order.length !== n || [...e.order].sort().join() !== [...ids].sort().join()) return null
+    const absent = Array.isArray(e.absent) ? e.absent.filter((x) => typeof x === 'string') : []
+    const items = cleanItems(e.items), picks = {}
+    if (isObj(e.picks)) for (const [id, v] of Object.entries(e.picks)) {
+      const m = /^([sa])(\d+)$/.exec(id)
+      if (m && +m[2] < (m[1] === 's' ? n : absent.length) && Number.isInteger(v) && v >= 0 && v < items.length) picks[id] = v
+    }
+    return { id: str(e.id), date: e.date, cls: str(e.cls), bundle: str(e.bundle), title: str(e.title), bname: str(e.bname), names: e.names.slice(), absent, order: e.order.slice(), items, picks }
+  }
   function loadAll(raw, today) {
     const d = defaults()
     let o; try { o = JSON.parse(raw) } catch (e) { o = null }
@@ -199,7 +227,7 @@ const Draw = (() => {
     })).filter((b) => b.items.length)
     // '순서 정하기'는 고를 항목 없이 경주 순서만 정하는 칸. 늘 맨 위에 하나
     const ORDER = { id: 'order', name: '순서 정하기', items: [], orderOnly: true }
-    const st = { ...d, classes: classes.length ? classes : d.classes, bundles: [ORDER, ...(bundles.length ? bundles : d.bundles).filter((b) => b.id !== 'order')], secret: {}, history: Array.isArray(o.history) ? o.history.filter(isObj).slice(-200) : [] }
+    const st = { ...d, classes: classes.length ? classes : d.classes, bundles: [ORDER, ...(bundles.length ? bundles : d.bundles).filter((b) => b.id !== 'order')], secret: {}, history: Array.isArray(o.history) ? o.history.map(cleanHistory).filter(Boolean).slice(-200) : [] }
     if (isObj(o.secret)) for (const [cid, m] of Object.entries(o.secret)) if (isObj(m)) {
       const lv = {}; for (const [nm, v] of Object.entries(m)) { const n = level(v); if (n) lv[nm] = n }
       st.secret[cid] = lv
@@ -226,7 +254,7 @@ const Draw = (() => {
       if (items.length !== k.items.length) return null
       const picks = {}
       for (const [id, v] of Object.entries(k.picks)) if (Number.isInteger(v) && v >= 0 && v < items.length) picks[id] = v
-      out.pick = { order: p.order.slice(), items, picks, cursor: k.cursor }
+      out.pick = { order: p.order.slice(), items, picks, cursor: k.cursor, random: (Array.isArray(k.random) ? k.random : []).filter((id) => picks[id] != null) }
     }
     return out
   }
@@ -247,6 +275,6 @@ const Draw = (() => {
     return { ok: !errors.length, errors, seats: items.reduce((s, x) => s + (x.seats > 0 ? x.seats : 0), 0), count: students.length }
   }
 
-  return { ICONS, loadAll, validate, saveProgress, addHistory, assign, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
+  return { ICONS, MAX_STUDENTS, loadAll, validate, saveProgress, addHistory, assign, chooseRandom, randomRest, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
 })()
 if (typeof module !== 'undefined') module.exports = Draw

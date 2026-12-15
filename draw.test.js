@@ -237,4 +237,43 @@ test('예시 묶음 이름은 발표 주제 (이미 저장된 옛 이름도 바�
   const old = JSON.stringify({ bundles: [{ id: 'b2', name: '사회 발표 주제', items: [{ name: '축제', seats: 1, icon: 'flag' }] }] })
   assert.strictEqual(D.loadAll(old, '2026-12-15').bundles[1].name, '발표 주제')
 })
+const items4 = () => [{ name: 'a', seats: 1, icon: 'star' }, { name: 'b', seats: 2, icon: 'star' }, { name: 'c', seats: 3, icon: 'star' }]
+test('랜덤 한 명: 남은 자리 중에서 고르고 다음 차례로, 랜덤 표시', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    let p = D.newPick(['s0', 's1', 's2'], items4())
+    p = D.choose(p, 0)   // a 마감
+    p = D.chooseRandom(p, D.rng(seed))
+    assert.notStrictEqual(p.picks.s1, 0); assert.ok(p.picks.s1 === 1 || p.picks.s1 === 2)
+    assert.strictEqual(D.current(p), 's2'); assert.deepStrictEqual(p.random, ['s1'])
+  }
+})
+test('남은 아이 모두 랜덤: 자리 수를 넘지 않고, 자리가 모자라면 나머지는 자유 배정', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    let p = D.newPick(['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'], items4())   // 6자리, 8명
+    p = D.choose(p, 2)
+    p = D.randomRest(p, D.rng(seed))
+    for (let i = 0; i < 3; i++) assert.ok(D.left(p, i) >= 0)
+    assert.strictEqual(Object.keys(p.picks).length, 6); assert.deepStrictEqual(D.skipped(p), ['s6', 's7'])
+    assert.strictEqual(p.random.length, 5); assert.ok(!p.random.includes('s0'))
+  }
+})
+test('랜덤 뒤 되돌리기는 한 명씩, 랜덤 표시도 같이 빠짐', () => {
+  let p = D.randomRest(D.newPick(['s0', 's1'], items4()), D.rng(3))
+  p = D.undo(p)
+  assert.strictEqual(D.current(p), 's1'); assert.deepStrictEqual(p.random, ['s0'])
+})
+test('지난 결과: 망가진 기록은 버리고, 이상한 아이콘은 별로', () => {
+  const good = { id: 'h1', date: '2026-12-15', cls: 'c2', bundle: 'b1', title: '2반', bname: '1인 1역', names: ['가', '나'], absent: ['다'], order: ['s1', 's0'],
+    items: [{ name: '칠판', seats: 1, icon: '"><img src=x onerror=alert(1)>' }], picks: { s1: 0, a0: 0, zz: 0, s0: 9 } }
+  const raw = JSON.stringify({ history: [good, { ...good, id: 'h2', date: undefined }, { ...good, id: 'h3', order: ['s0', 's7'] }, { ...good, id: 'h4', names: 'x' }, 5, null] })
+  const h = D.loadAll(raw, '2026-12-15').history
+  assert.strictEqual(h.length, 1)
+  assert.strictEqual(h[0].items[0].icon, 'star')
+  assert.deepStrictEqual(h[0].picks, { s1: 0, a0: 0 })
+})
+test('명단은 38명까지 (경주 화면 자리 수)', () => {
+  const many = Array.from({ length: 45 }, (_, i) => '학생' + i)
+  const st = D.loadAll(JSON.stringify({ classes: [{ id: 'c1', name: '1반', students: many }] }), '2026-12-15')
+  assert.strictEqual(st.classes[0].students.length, 38); assert.strictEqual(D.MAX_STUDENTS, 38)
+})
 console.log(n + ' passed')
