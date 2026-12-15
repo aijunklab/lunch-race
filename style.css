@@ -374,3 +374,23 @@ body.pv .pv-page.fill{height:273mm;min-height:0}
 #pick .now .acts .rnd{margin-top:0;font-size:17px;padding:7px 22px}
 #pick .now .acts .last{margin-top:0;font:700 16px Pretendard;color:#d9ead8;padding:6px 12px;border:1px dashed #d9ead880;line-height:1.2}
 #pick .now .acts .last b{color:#ffcf3f;font-weight:800;margin-left:6px}
+
+/* ─ 창 비율이 16:9가 아닐 때 남는 바깥: 검은 여백 대신 각 화면의 제목 줄·바탕을 창 끝까지 이어 칠한다 ─
+   화면은 위에 붙이고(남는 곳은 옆이나 아래만), --W·--H는 .screen과 같은 계산, --L은 화면 왼쪽 끝 */
+body{place-items:start center;--W:min(100vw,177.78vh);--H:min(56.25vw,100vh);--k:calc(var(--W)/1200);--L:calc((100vw - var(--W))/2);
+  --hud:linear-gradient(#121318 0 calc(var(--H)*.085 - 3*var(--k)),#ffcf3f 0 calc(var(--H)*.085),#0000 0);
+  --side:linear-gradient(90deg,#0000 calc(var(--L) + var(--W)*.8),#121318 0);
+  --cork:radial-gradient(#a87a48 1px,#0000 1.5px) var(--L) 0/calc(7*var(--k)) calc(7*var(--k)),radial-gradient(#c99a63 1px,#0000 1.5px) calc(var(--L) + 3px) 5px/calc(11*var(--k)) calc(11*var(--k))}
+body[data-scr=home],body[data-scr=result]{background:var(--hud),linear-gradient(0deg,#8a6638 0 calc(10*var(--k)),#0000 0),var(--cork),#b98a55}
+body[data-scr=pick]{background:var(--hud),var(--side),conic-gradient(#ebe5d6 25%,#0000 0 50%,#ebe5d6 0 75%,#0000 0) var(--L) 0/calc(36*var(--k)) calc(36*var(--k)),#f4f0e6}
+body[data-scr=race]{background:var(--hud),var(--side),#262833}
+.screen{background:none}
+/* 옆이 남는 창: 게시판 양옆 나무틀은 빼고(바닥 틀은 창 끝까지 이어짐), 아래가 남는 창: 바닥 틀을 창 맨 아래로 */
+@media (min-aspect-ratio:16/9){
+  #home .board{border-left:0;border-right:0;padding-left:36px;padding-right:36px}
+  .tickets-wrap{border-left:0;border-right:0;padding-left:calc(46*var(--u));padding-right:calc(46*var(--u))}}
+@media (max-aspect-ratio:16/9){
+  #home .board{border-bottom:0;padding-bottom:36px}
+  .tickets-wrap{border-bottom:0;padding-bottom:calc(32*var(--u))}
+  body[data-scr=home],body[data-scr=result]{background:var(--hud),linear-gradient(90deg,#8a6638 0 calc(10*var(--k)),#0000 0 calc(100% - 10*var(--k)),#8a6638 0),linear-gradient(0deg,#8a6638 0 calc(10*var(--k)),#0000 0),var(--cork),#b98a55}}
+@media print{body,body[data-scr]{background:#fff}}

@@ -1,6 +1,6 @@
 // 앱: 첫 화면(시안 home.html) → 경주 → 배식대 고르기 → 급식 줄 결과
 const $ = (id) => document.getElementById(id)
-const show = (id) => { for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id }
+const show = (id) => { for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id; document.body.dataset.scr = id }
 const esc = Draw.esc
 const KEY = 'roleDraft.v1'
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
@@ -168,7 +168,7 @@ $('sc-reset').addEventListener('click', () => { delete store.secret[cur().id]; s
 // 1200×675 시안을 화면 크기에 맞춰 확대
 const fitScale = () => { for (const f of document.querySelectorAll('.fix')) f.style.setProperty('--s', document.querySelector('.screen').clientWidth / 1200) }
 addEventListener('resize', fitScale); fitScale()
-renderHome()
+document.body.dataset.scr = 'home'; renderHome()
 
 // 픽셀 학교 종 (시안 그대로)
 { const g = $('bell').getContext('2d'), P = { N: '#3b3f4e', Y: '#ffcf3f', W: '#ffffff', D: '#c9961f' }
