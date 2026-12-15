@@ -180,7 +180,7 @@ const Draw = (() => {
     classes: [{ id: 'c1', name: '1반', students: [] }, { id: 'c2', name: '2반', students: SAMPLE.slice() }, { id: 'c3', name: '3반', students: [] }],
     bundles: [
       { id: 'b1', name: '1인 1역', items: [it('칠판 지우기', 1, 'board'), it('분리수거', 2, 'bin'), it('우유 당번', 2, 'milk'), it('출석부 담당', 1, 'book'), it('창문 열기', 3, 'window'), it('화분 물 주기', 1, 'plant'), it('교실 쓸기', 6, 'broom'), it('전등 끄기', 1, 'bulb'), it('컴퓨터 켜기', 1, 'pc'), it('알림장 쓰기', 2, 'mail'), it('신발장 정리', 3, 'shoe'), it('종 치기', 1, 'bell')] },
-      { id: 'b2', name: '사회 발표 주제', items: [it('지역 축제', 3, 'flag'), it('전통 시장', 3, 'heart'), it('우리 동네 지도', 3, 'map'), it('옛날 놀이', 3, 'ball'), it('마을 지명 유래', 3, 'book'), it('문화재', 3, 'star'), it('특산물', 3, 'plant'), it('공공 기관', 3, 'mic')] },
+      { id: 'b2', name: '발표 주제', items: [it('지역 축제', 3, 'flag'), it('전통 시장', 3, 'heart'), it('우리 동네 지도', 3, 'map'), it('옛날 놀이', 3, 'ball'), it('마을 지명 유래', 3, 'book'), it('문화재', 3, 'star'), it('특산물', 3, 'plant'), it('공공 기관', 3, 'mic')] },
       { id: 'b3', name: '청소 구역', items: [it('교실 앞', 6, 'board'), it('교실 뒤', 6, 'broom'), it('복도', 4, 'shoe'), it('계단', 4, 'clock'), it('창틀', 2, 'window'), it('신발장', 2, 'shoe')] },
       { id: 'b4', name: '체육대회 종목', items: [it('줄다리기', 6, 'flag'), it('계주', 4, 'trophy'), it('피구', 4, 'ball'), it('2인 3각', 2, 'heart'), it('공 굴리기', 2, 'ball'), it('응원', 2, 'mic')] }],
     secret: {}, absent: { date: '', byClass: {} }, current: { cls: 'c2', bundle: 'b1' }, history: [], progress: null })
@@ -193,7 +193,8 @@ const Draw = (() => {
     if (!isObj(o)) o = {}
     const classes = (Array.isArray(o.classes) ? o.classes : []).filter((c) => isObj(c) && str(c.id) && str(c.name)).map((c) => ({ id: str(c.id), name: str(c.name).slice(0, 20), students: names(c.students) }))
     const bundles = (Array.isArray(o.bundles) ? o.bundles : []).filter((b) => isObj(b) && str(b.id) && str(b.name) && Array.isArray(b.items)).map((b) => ({
-      id: str(b.id), name: str(b.name).slice(0, 30),
+      // 예전 예시 이름 '사회 발표 주제'는 '발표 주제'로 (선생님이 바꾼 이름은 그대로)
+      id: str(b.id), name: str(b.id) === 'b2' && str(b.name) === '사회 발표 주제' ? '발표 주제' : str(b.name).slice(0, 30),
       items: b.items.filter((x) => isObj(x) && str(x.name)).slice(0, 24).map((x) => it(str(x.name).slice(0, 20), Math.min(60, Math.max(1, Math.round(+x.seats) || 1)), ICONS.includes(x.icon) ? x.icon : 'star'))
     })).filter((b) => b.items.length)
     // '순서 정하기'는 고를 항목 없이 경주 순서만 정하는 칸. 늘 맨 위에 하나

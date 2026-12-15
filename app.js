@@ -217,7 +217,7 @@ function renderResult() {
       return '<li class="' + (k < 3 ? 'top' : '') + '"><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (!R.items.length ? '' : '<em class="' + (p == null ? 'free' : '') + '">' + (p == null ? '<button class="chip" data-id="' + id + '">자유 배정</button>' : esc(R.items[p].name)) + '</em>') + '</li>'
     }).join('')
   } else {
-    const m = R.items.length, cols = m <= 3 ? m : m <= 8 ? 4 : 6, rows = Math.ceil(m / cols), el = $('byitem')
+    const m = R.items.length, cols = m <= 3 ? m : m <= 8 ? 4 : m <= 10 ? 5 : 6, rows = Math.ceil(m / cols), el = $('byitem')
     el.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
     el.innerHTML = R.items.map((it, i) => {
       const who = Object.keys(R.picks).filter((id) => R.picks[id] === i).sort((x, y) => R.order.indexOf(x) - R.order.indexOf(y))

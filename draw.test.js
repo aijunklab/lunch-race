@@ -232,4 +232,9 @@ test('막판에 눈에 안 보일 만큼 빨라지지 않는다 (평균 속도�
     }
   }
 })
+test('예시 묶음 이름은 발표 주제 (이미 저장된 옛 이름도 바뀜)', () => {
+  assert.ok(D.loadAll(null, '2026-12-15').bundles.some((b) => b.name === '발표 주제'))
+  const old = JSON.stringify({ bundles: [{ id: 'b2', name: '사회 발표 주제', items: [{ name: '축제', seats: 1, icon: 'flag' }] }] })
+  assert.strictEqual(D.loadAll(old, '2026-12-15').bundles[1].name, '발표 주제')
+})
 console.log(n + ' passed')
