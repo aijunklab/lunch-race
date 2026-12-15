@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>급식실 달리기 | 역할 드래프트</title>
+<title>급식실 달리기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -9,7 +9,7 @@
 <div class="screen">
   <section id="home">
    <div class="fix">
-    <div class="hud"><b>급식실 달리기</b><button class="gear" id="gear" aria-label="선생님 설정">⚙</button></div>
+    <div class="hud"><b>급식실 달리기</b><span class="hright"><button class="hist" id="hist-btn">지난 결과</button><button class="gear" id="gear" aria-label="선생님 설정">⚙</button></span></div>
     <div class="board">
       <div class="paper">
         <h2>우리 반 명단<small id="count">0명</small></h2>
@@ -53,14 +53,31 @@
       <div class="tools"><button id="pk-undo">되돌리기</button><button id="pk-done" class="go" hidden>결과 보기</button></div></aside>
    </div>
   </section>
-  <section id="result" class="board" hidden>
-    <div class="hud"><b>오늘의 급식 줄<small id="res-sub"></small></b></div>
+  <section id="result" hidden>
+    <div class="hud"><b><span id="res-title">오늘의 급식 줄</span><small id="res-sub"></small></b>
+      <span class="rtabs"><button id="v-order">줄 순서</button><button id="v-item">항목별</button><button id="print-btn">인쇄</button><button id="home-btn" class="go">첫 화면으로</button></span></div>
     <div class="tickets-wrap">
       <ol id="order" class="tickets"></ol>
-      <div class="res-act"><button id="home-btn" class="bell small">첫 화면으로</button></div>
+      <div id="byitem" class="byitem" hidden></div>
+      <div id="pending" class="pending" hidden></div>
     </div>
   </section>
 </div>
+<div id="print" class="print" aria-hidden="true"></div>
+<dialog class="paste" id="hist">
+  <form method="dialog">
+    <h2 id="hist-title">지난 결과</h2>
+    <ol id="hist-list" class="hist-list"></ol>
+    <div class="row"><button value="cancel" class="ok">닫기</button></div>
+  </form>
+</dialog>
+<dialog class="paste" id="resume">
+  <form method="dialog">
+    <h2>하던 것이 있어요</h2>
+    <p id="resume-what"></p>
+    <div class="row"><button value="no">처음으로</button><button value="yes" class="ok">이어 하기</button></div>
+  </form>
+</dialog>
 <dialog class="paste" id="paste">
   <form method="dialog">
     <h2>반 명단</h2>

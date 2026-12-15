@@ -161,37 +161,111 @@ renderHome()
   ;['.........NN.........', '........NNNN........', '.......YYYYYY.......', '......YYWYYYYY......', '.....YYWYYYYYYY.....', '.....YYWYYYYYYY.....', '....YYYYYYYYYYYY....', '....YYYYYYYYYYYY....', '...YYYYYYYYYYYYYY...', '...YYYYYYYYYYYYYY...', '..YYYYYYYYYYYYYYYY..', '..DDDDDDDDDDDDDDDD..', '.........NN.........', '........NNNN........', '..W..............W..', '.W................W.', 'W..................W']
     .forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(i, j + 1, 1, 1) } })) }
 
+// ─ 종 → 경주 → 고르기 → 결과. 진행 상태를 저장해 창이 닫혀도 이어 한다 ─
+const saveP = (p) => { Draw.saveProgress(store, p); save() }
 $('go').addEventListener('click', () => {
-  const list = present(), lv = store.secret[cur().id] || {}, runners = list.map((name, i) => ({ id: 's' + i, name }))
+  const list = present(), lv = store.secret[cur().id] || {}, ids = list.map((_, i) => 's' + i), b = bundle()
   const seed = (Math.random() * 2 ** 32) >>> 0
-  const order = Draw.drawOrder(runners.map((r) => r.id), Object.fromEntries(runners.map((r) => [r.id, lv[r.name] || 0])), Draw.rng(seed))
-  const script = Draw.buildRaceScript(order, Draw.rng(seed + 1))
+  const order = Draw.drawOrder(ids, Object.fromEntries(ids.map((id, i) => [id, lv[list[i]] || 0])), Draw.rng(seed))
+  const p = { phase: 'race', cls: cur().id, bundle: b.id, title: cur().name, bname: b.name, names: list, absent: absentOf().filter((n) => cur().students.includes(n)), seed, order, pick: Draw.newPick(order, b.items) }
+  saveP(p); startRace(p)
+})
+function startRace(p) {
+  const runners = p.names.map((name, i) => ({ id: 's' + i, name }))
   show('race')
   Race.start({
-    canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), runners, script,
+    canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
-    onEnd: (ids) => {
-      const nameOf = Object.fromEntries(runners.map((r) => [r.id, r.name])), b = bundle()
-      show('pick'); fitScale()
-      Pick.start({ state: Draw.newPick(ids, b.items), names: nameOf, title: cur().name, bundle: b.name, onDone: (st) => showResult(st, nameOf) })
+    onEnd: () => { p.phase = 'pick'; saveP(p); startPick(p) }
+  })
+}
+function startPick(p) {
+  show('pick'); fitScale()
+  Pick.start({
+    state: p.pick, names: Object.fromEntries(p.names.map((n, i) => ['s' + i, n])), title: p.title, bundle: p.bname,
+    onChange: (st) => { p.pick = st; saveP(p) },
+    onDone: (st) => {
+      const e = { id: uid('h'), date: today(), cls: p.cls, bundle: p.bundle, title: p.title, bname: p.bname, names: p.names, absent: p.absent, order: st.order, items: st.items, picks: st.picks }
+      Draw.addHistory(store, e); Draw.saveProgress(store, null); save(); showResult(e)
     }
   })
-})
+}
 $('mute').addEventListener('click', () => { Race.setMuted(!Race.isMuted()); $('mute').textContent = Race.isMuted() ? '소리 끔' : '소리 켬' })
-$('home-btn').addEventListener('click', () => { show('home'); renderHome() })
 
-// 결과: 식권 모양, 줄 순서 + 고른 것 (shortcut: 인쇄·기록·자유 배정 지정은 Task 6)
-function showResult(st, nameOf) {
-  const ids = st.order, n = ids.length, cols = n <= 8 ? 2 : n <= 18 ? 3 : n <= 32 ? 4 : 5, rows = Math.ceil(n / cols)
-  const el = $('order'); el.innerHTML = ''
-  el.style.setProperty('--cols', cols); el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
-  el.style.setProperty('--h', 'calc(' + (480 / rows) + ' * var(--u))')
-  ids.forEach((id, k) => {
-    const li = document.createElement('li'), num = document.createElement('span'), nm = document.createElement('b'), what = document.createElement('em')
-    num.textContent = k + 1; nm.textContent = nameOf[id]; if (k < 3) li.className = 'top'
-    what.textContent = st.picks[id] != null ? st.items[st.picks[id]].name : '자유 배정'
-    li.append(num, nm, what); el.append(li)
-  })
-  $('res-sub').textContent = cur().name + ' ' + bundle().name
-  show('result')
+// ─ 결과: 줄 순서(식권) / 항목별, 자유 배정·결석 학생은 선생님이 눌러서 넣는다 ─
+let R = null, view = 'order', sel = null
+const nameOf = (id) => (id[0] === 's' ? R.names : R.absent)[+id.slice(1)]
+const pendingIds = () => [...R.order, ...R.absent.map((_, i) => 'a' + i)].filter((id) => R.picks[id] == null)
+const chip = (id, extra = '') => '<button class="chip' + (sel === id ? ' sel' : '') + '" data-id="' + id + '">' + esc(nameOf(id)) + extra + '</button>'
+function showResult(e) { R = e; sel = null; view = 'order'; show('result'); renderResult() }
+function renderResult() {
+  const pend = pendingIds(), n = R.order.length
+  $('res-title').textContent = view === 'order' ? '오늘의 급식 줄' : '항목별 결과'
+  $('res-sub').textContent = R.title + ' ' + R.bname + ', ' + R.date.slice(5).replace('-', '월 ') + '일'
+  $('v-order').classList.toggle('on', view === 'order'); $('v-item').classList.toggle('on', view === 'item')
+  $('order').hidden = view !== 'order'; $('byitem').hidden = view !== 'item'
+  const space = pend.length ? 410 : 480
+  if (view === 'order') {
+    const cols = n <= 8 ? 2 : n <= 18 ? 3 : n <= 32 ? 4 : 5, rows = Math.ceil(n / cols), el = $('order')
+    el.style.setProperty('--cols', cols); el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
+    el.style.setProperty('--h', 'calc(' + (space / rows) + ' * var(--u))')
+    el.innerHTML = R.order.map((id, k) => {
+      const p = R.picks[id]
+      return '<li class="' + (k < 3 ? 'top' : '') + '"><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b><em class="' + (p == null ? 'free' : '') + '">' + (p == null ? '<button class="chip" data-id="' + id + '">자유 배정</button>' : esc(R.items[p].name)) + '</em></li>'
+    }).join('')
+  } else {
+    const m = R.items.length, cols = m <= 3 ? m : m <= 8 ? 4 : 6, rows = Math.ceil(m / cols), el = $('byitem')
+    el.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; el.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)'
+    el.innerHTML = R.items.map((it, i) => {
+      const who = Object.keys(R.picks).filter((id) => R.picks[id] === i).sort((x, y) => R.order.indexOf(x) - R.order.indexOf(y))
+      return '<div class="card' + (sel ? ' target' : '') + '" data-i="' + i + '"><h3><canvas data-icon="' + it.icon + '"></canvas>' + esc(it.name) + '<small>' + who.length + '/' + it.seats + '</small></h3><div class="who">' + who.map((id) => chip(id, id[0] === 'a' ? '<i>결석</i>' : '')).join('') + '</div></div>'
+    }).join('')
+    for (const c of el.querySelectorAll('canvas[data-icon]')) Pick.icon(c, Pick.SPR[c.dataset.icon] || Pick.SPR.star)
+  }
+  const pb = $('pending'); pb.hidden = !pend.length && !sel
+  pb.innerHTML = '<b>' + (sel ? esc(nameOf(sel)) + ': 넣을 항목을 누르세요' + (R.picks[sel] != null ? ' (여기를 누르면 빼요)' : '') : '아직 안 정한 학생 ' + pend.length + '명') + '</b>' + pend.map((id) => chip(id, id[0] === 'a' ? '<i>결석</i>' : '')).join('')
+  renderPrint()
+}
+$('result').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'), card = e.target.closest('.card'), bar = e.target.closest('#pending')
+  if (c) { sel = sel === c.dataset.id ? null : c.dataset.id; if (sel) view = 'item' }
+  else if (card && sel) { R.picks = Draw.assign(R, sel, +card.dataset.i).picks; sel = null; save() }
+  else if (bar && sel && R.picks[sel] != null) { R.picks = Draw.assign(R, sel, null).picks; sel = null; save() }
+  else return
+  renderResult()
+})
+$('v-order').addEventListener('click', () => { view = 'order'; sel = null; renderResult() })
+$('v-item').addEventListener('click', () => { view = 'item'; renderResult() })
+$('print-btn').addEventListener('click', () => print())
+$('home-btn').addEventListener('click', () => { show('home'); renderHome() })
+// 인쇄용 A4: 줄 순서 표 + 항목별 표 (가산점은 결과 데이터에 아예 없다)
+function renderPrint() {
+  const row = (id, k) => '<tr><td>' + (k + 1) + '</td><td>' + esc(nameOf(id)) + '</td><td>' + (R.picks[id] == null ? '' : esc(R.items[R.picks[id]].name)) + '</td></tr>'
+  const ab = R.absent.map((_, i) => 'a' + i)
+  $('print').innerHTML = '<h1>' + esc(R.title + ' ' + R.bname) + '</h1><p>' + esc(R.date) + ' 급식실 달리기 결과</p>' +
+    '<h2>줄 순서</h2><table><tr><th>순서</th><th>이름</th><th>' + esc(R.bname) + '</th></tr>' + R.order.map(row).join('') + ab.map((id) => '<tr><td>결석</td><td>' + esc(nameOf(id)) + '</td><td>' + (R.picks[id] == null ? '' : esc(R.items[R.picks[id]].name)) + '</td></tr>').join('') + '</table>' +
+    '<h2>항목별</h2><table><tr><th>항목</th><th>자리</th><th>학생</th></tr>' + R.items.map((it, i) => '<tr><td>' + esc(it.name) + '</td><td>' + it.seats + '</td><td>' + [...R.order, ...ab].filter((id) => R.picks[id] === i).map((id) => esc(nameOf(id))).join(', ') + '</td></tr>').join('') + '</table>'
+}
+
+// ─ 지난 결과 ─
+$('hist-btn').addEventListener('click', () => {
+  const mine = store.history.filter((x) => x.cls === cur().id && Array.isArray(x.order) && Array.isArray(x.items) && x.picks).reverse()
+  $('hist-title').textContent = cur().name + ' 지난 결과'
+  $('hist-list').innerHTML = mine.length ? mine.map((x) => '<li><button type="button" data-h="' + esc(x.id) + '"><b>' + esc(x.date.slice(5).replace('-', '월 ')) + '일</b> ' + esc(x.bname) + '<span>' + x.order.length + '명</span></button></li>').join('') : '<li class="empty">아직 기록이 없어요. 종을 울리고 끝까지 고르면 여기에 남아요.</li>'
+  $('hist').showModal()
+})
+$('hist-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-h]'); if (!b) return
+  const x = store.history.find((h) => h.id === b.dataset.h); $('hist').close(); if (x) showResult(x)
+})
+
+// ─ 이어 하기: 창이 닫혔다 열려도 하던 데서 ─
+if (store.progress) {
+  const p = store.progress, done = Object.keys(p.pick ? p.pick.picks : {}).length
+  $('resume-what').textContent = p.title + ' ' + p.bname + (p.phase === 'race' ? ' 경주 중이었어요. 경주를 처음부터 다시 보여 줘요(결과는 같아요).' : ' 고르는 중이었어요. ' + p.names.length + '명 중 ' + done + '명이 골랐어요.')
+  $('resume').addEventListener('close', () => {
+    if ($('resume').returnValue !== 'yes') { Draw.saveProgress(store, null); save(); return }
+    if (p.phase === 'race') startRace(p); else startPick(p)
+  }, { once: true })
+  $('resume').showModal()
 }

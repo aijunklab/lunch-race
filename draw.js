@@ -130,7 +130,7 @@ const Draw = (() => {
   const left = (st, i) => st.items[i].seats - Object.values(st.picks).filter((v) => v === i).length
   const seatsLeft = (st) => st.items.reduce((s, _, i) => s + left(st, i), 0)
   const current = (st) => (st.cursor < st.order.length && seatsLeft(st) > 0 ? st.order[st.cursor] : null)
-  const skipped = (st) => (seatsLeft(st) > 0 ? [] : st.order.slice(st.cursor))   // 자리가 다 차서 못 고른 학생 = 자유 배정
+  const skipped = (st) => (seatsLeft(st) > 0 ? [] : st.order.slice(st.cursor).filter((id) => st.picks[id] == null))   // 자리가 다 차서 못 고른 학생 = 자유 배정
   function choose(st, i) {
     const id = current(st)
     if (id == null || !st.items[i] || left(st, i) <= 0) return st
@@ -141,6 +141,12 @@ const Draw = (() => {
     const id = st.order[st.cursor - 1], picks = { ...st.picks }
     delete picks[id]
     return { ...st, picks, cursor: st.cursor - 1 }
+  }
+  // 선생님이 직접 넣기: 자리 수를 넘겨도 된다(마감된 항목 포함). i가 null이면 빼기
+  function assign(st, id, i) {
+    const picks = { ...st.picks }
+    if (i == null) delete picks[id]; else if (st.items[i]) picks[id] = i; else return st
+    return { ...st, picks }
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
@@ -178,8 +184,32 @@ const Draw = (() => {
     const cur = isObj(o.current) ? o.current : {}
     const pickId = (list, ...ids) => ids.find((id) => list.some((x) => x.id === id)) || list[0].id
     st.current = { cls: pickId(st.classes, cur.cls, d.current.cls), bundle: pickId(st.bundles, cur.bundle, d.current.bundle) }
-    st.progress = isObj(o.progress) ? o.progress : null
+    st.progress = cleanProgress(o.progress)
     return st
+  }
+  // 이어하기용 진행 상태. 하나라도 어긋나면 통째로 버린다(처음부터 하면 그만이라)
+  function cleanProgress(p) {
+    if (!isObj(p) || !['race', 'pick', 'result'].includes(p.phase) || !Array.isArray(p.names) || !p.names.length || !p.names.every((x) => typeof x === 'string')) return null
+    const n = p.names.length, ids = p.names.map((_, i) => 's' + i)
+    if (!Array.isArray(p.order) || p.order.length !== n || [...p.order].sort().join() !== [...ids].sort().join()) return null
+    if (!Number.isFinite(p.seed)) return null
+    const out = { phase: p.phase, cls: str(p.cls), bundle: str(p.bundle), title: str(p.title), bname: str(p.bname), names: p.names.slice(), absent: names(p.absent), seed: p.seed, order: p.order.slice(), pick: null }
+    if (p.phase !== 'race' || p.pick) {
+      const k = p.pick
+      if (!isObj(k) || !Array.isArray(k.items) || !k.items.length || !isObj(k.picks) || !Number.isInteger(k.cursor) || k.cursor < 0 || k.cursor > n) return null
+      const items = k.items.filter((x) => isObj(x) && str(x.name)).map((x) => it(str(x.name), Math.max(1, Math.round(+x.seats) || 1), ICONS.includes(x.icon) ? x.icon : 'star'))
+      if (items.length !== k.items.length) return null
+      const picks = {}
+      for (const [id, v] of Object.entries(k.picks)) if (Number.isInteger(v) && v >= 0 && v < items.length) picks[id] = v
+      out.pick = { order: p.order.slice(), items, picks, cursor: k.cursor }
+    }
+    return out
+  }
+  function saveProgress(st, p) { st.progress = p ? cleanProgress(p) : null }
+  function addHistory(st, entry) {
+    st.history.push(entry)
+    const mine = st.history.filter((h) => h.cls === entry.cls && h.bundle === entry.bundle)
+    if (mine.length > 10) { const drop = new Set(mine.slice(0, mine.length - 10)); st.history = st.history.filter((h) => !drop.has(h)) }
   }
   function validate(students, items) {
     const errors = [], seen = new Set(), dup = new Set()
@@ -192,6 +222,6 @@ const Draw = (() => {
     return { ok: !errors.length, errors, seats: items.reduce((s, x) => s + (x.seats > 0 ? x.seats : 0), 0), count: students.length }
   }
 
-  return { ICONS, loadAll, validate, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
+  return { ICONS, loadAll, validate, saveProgress, addHistory, assign, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
 })()
 if (typeof module !== 'undefined') module.exports = Draw
