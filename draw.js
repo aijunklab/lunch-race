@@ -52,6 +52,26 @@ const Draw = (() => {
 
   // 결과(order)는 이미 정해져 있다. 각자 들쭉날쭉한 가상 달리기를 만든 뒤
   // 시간축만 늘이고 줄여서 정해진 순서와 간격으로 도착하게 맞춘다.
+  // 한 구간 속도가 자기 평균의 MAX_SPEED배를 넘으면 눈에 안 보이게 순간이동한다.
+  // 넘는 구간은 시간을 늘리고, 그만큼 나머지 구간을 고르게 줄여 도착 시간 T는 지킨다
+  const MAX_SPEED = 2.4
+  function capSpeed(ks, T, cap) {
+    const d = [], m = []
+    for (let i = 1; i < ks.length; i++) { d.push(ks[i].t - ks[i - 1].t); m.push((ks[i].p - ks[i - 1].p) * T / cap) }
+    const total = (l) => d.reduce((s, x, i) => s + Math.max(m[i], l * x), 0)
+    let lo = 0, hi = 1
+    if (total(1) > T + 1e-6) { for (let it = 0; it < 50; it++) { const mid = (lo + hi) / 2; if (total(mid) > T) hi = mid; else lo = mid } } else lo = 1
+    const nt = [ks[0].t]
+    d.forEach((x, i) => nt.push(nt[i] + Math.max(m[i], lo * x)))
+    const scale = (T - ks[0].t) / (nt[nt.length - 1] - ks[0].t || 1)
+    for (let i = 1; i < nt.length; i++) nt[i] = ks[0].t + (nt[i] - ks[0].t) * scale
+    const old = ks.map((x) => x.t)
+    return (t) => {   // 옛 시간 → 새 시간 (구간별 선형)
+      if (t <= old[0]) return t
+      for (let i = 1; i < old.length; i++) if (t <= old[i]) { const f = old[i] === old[i - 1] ? 1 : (t - old[i - 1]) / (old[i] - old[i - 1]); return nt[i - 1] + f * (nt[i] - nt[i - 1]) }
+      return nt[nt.length - 1] + (t - old[old.length - 1])
+    }
+  }
   function buildRaceScript(order, rand = Math.random, duration = 40000) {
     const n = order.length, slipCount = n >= 6 ? Math.max(1, Math.round(n * 0.15)) : 0
     const slippers = new Set(order.slice().sort(() => rand() - 0.5).slice(0, slipCount))
@@ -96,10 +116,12 @@ const Draw = (() => {
       const r = finishTimes[k] / (c * U)
       const e = r > 0.75 ? 2 : r > 0.5 ? 1 : 0   // 단조 증가가 깨지지 않는 범위에서 가장 늦게 보정
       const warp = (u) => c * u * (1 + (r - 1) * Math.pow(u / U, e))
+      const T = finishTimes[k], ks = keys.map((x) => ({ t: x.u === U ? T : warp(x.u), p: x.p }))
+      const remap = capSpeed(ks, T, MAX_SPEED)
       return {
-        id, style, finishAt: finishTimes[k],
-        keys: keys.map((x) => ({ t: x.u === U ? finishTimes[k] : warp(x.u), p: x.p })),
-        events: events.map((ev) => ({ type: ev.type, t: warp(ev.u), dur: warp(ev.u + (ev.du || 0)) - warp(ev.u) }))
+        id, style, finishAt: T,
+        keys: ks.map((x) => ({ t: remap(x.t), p: x.p })),
+        events: events.map((ev) => { const t0 = remap(warp(ev.u)); return { type: ev.type, t: t0, dur: remap(warp(ev.u + (ev.du || 0))) - t0 } })
       }
     })
   }

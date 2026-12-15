@@ -221,4 +221,15 @@ test('순서 정하기: 항목 없이도 통과, 명단은 필요', () => {
   assert.ok(!D.validate([], [], true).ok)
   assert.ok(!D.validate(['가', '가'], [], true).ok)
 })
+test('막판에 눈에 안 보일 만큼 빨라지지 않는다 (평균 속도의 2.6배 이하)', () => {
+  const ids = Array.from({ length: 24 }, (_, i) => 's' + i)
+  for (let seed = 1; seed <= 10; seed++) for (const r of D.buildRaceScript(ids, D.rng(seed), 40000)) {
+    const avg = 1 / r.finishAt
+    for (let i = 1; i < r.keys.length; i++) {
+      const a = r.keys[i - 1], b = r.keys[i]
+      if (b.t - a.t < 1 || a.t < r.finishAt * 0.6) continue
+      assert.ok((b.p - a.p) / (b.t - a.t) / avg <= 2.6, 'seed ' + seed + ' ' + r.id + ' 속도 ' + ((b.p - a.p) / (b.t - a.t) / avg).toFixed(1) + '배')
+    }
+  }
+})
 console.log(n + ' passed')
