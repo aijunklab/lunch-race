@@ -394,3 +394,10 @@ body[data-scr=race]{background:var(--hud),var(--side),#262833}
   .tickets-wrap{border-bottom:0;padding-bottom:calc(32*var(--u))}
   body[data-scr=home],body[data-scr=result]{background:var(--hud),linear-gradient(90deg,#8a6638 0 calc(10*var(--k)),#0000 0 calc(100% - 10*var(--k)),#8a6638 0),linear-gradient(0deg,#8a6638 0 calc(10*var(--k)),#0000 0),var(--cork),#b98a55}}
 @media print{body,body[data-scr]{background:#fff}}
+/* 경주·고르기: 지도와 반찬통은 그대로 왼쪽에 붙이고, 남는 폭은 오른쪽 검은 칸(순위판·고른 결과)이 끝까지 차지한다 */
+body[data-scr=race],body[data-scr=pick]{place-items:start;--L:0px}
+body[data-scr=race] .screen,body[data-scr=pick] .screen{overflow:visible}
+#race .hud,#race .rank{right:calc(var(--W) - 100vw)}
+#pick .fix{width:calc(100vw / var(--s,1));grid-template-columns:960px 1fr}
+#race .rank{width:auto;left:80%}
+#pick .fix{height:calc(100vh / var(--s,1));grid-template-rows:57px 1fr}
