@@ -368,3 +368,9 @@ body.pv .pv-page.fill{height:273mm;min-height:0}
 #pick .now .last{margin-top:4px;font:700 14px Pretendard;color:#ffcf3f}
 #pick .now .last:empty{display:none}
 .countdown{z-index:30;background:#121318a0}
+/* 칠판 아래 줄: [랜덤] 버튼 옆에 지난번 역할을 같은 높이로 */
+#pick .now .say{font-size:18px;margin-top:6px}
+#pick .now .acts{display:flex;align-items:center;gap:14px;margin-top:12px}
+#pick .now .acts .rnd{margin-top:0;font-size:17px;padding:7px 22px}
+#pick .now .acts .last{margin-top:0;font:700 16px Pretendard;color:#d9ead8;padding:6px 12px;border:1px dashed #d9ead880;line-height:1.2}
+#pick .now .acts .last b{color:#ffcf3f;font-weight:800;margin-left:6px}

@@ -68,7 +68,7 @@ const Pick = (() => {
         $('pk-who').textContent = '급식 줄 ' + (k + 1) + '번'
         $('pk-name').textContent = names[id]
         $('pk-say').textContent = '무엇을 할지 말해 주세요'
-        $('pk-last').textContent = lastOf[names[id]] ? '지난번: ' + lastOf[names[id]] : ''
+        $('pk-last').innerHTML = lastOf[names[id]] ? '지난번<b>' + esc(lastOf[names[id]]) + '</b>' : ''
         const nx = st.order.slice(k + 1, k + 3)
         $('pk-next').innerHTML = nx.length ? '다음 차례<br>' + nx.map((x, j) => '<b>' + (k + 2 + j) + ' ' + esc(names[x]) + '</b>').join('<br>') : '마지막 차례예요'
       } else {
