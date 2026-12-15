@@ -391,3 +391,16 @@ body{position:relative}
 #home .hist.fs{display:flex;align-items:center;gap:6px}
 /* 판은 언제나 창 안에 다 들어오므로 페이지 자체는 스크롤하지 않는다 (소수점 반올림으로 1px 밀리는 것 방지) */
 @media screen{body:not(.pv){overflow:hidden}}
+
+/* ─ 글씨 또렷하게: 도트 글꼴은 16px 칸에 맞춘 글꼴이라 작은 크기·소수점 배율에서 번진다.
+   도트는 시계·남은 수·줄 번호표처럼 크게 쓰는 숫자에만 남기고, 작은 보조 글씨는 Pretendard로 (색은 그대로) ─ */
+.hud b small,#home .hud b small,#pick .hud b small,.rank h2 small,.rank li span,#race .menu,.nm,.place,
+#home .paper h2 small,#home .names span i,#home .names button i,#home .menu td:first-child,#home .menu td.n,#home .menu .ok i,#home .bellbox .cnt,
+.paste .row span,.yard small,#pick .now .who,#pick .now .next,#pick .dish .left,#pick .dish .tags i,#pick .hand,#pick .line li span,.hist-list span,.byitem h3 small{
+  font-family:Pretendard,sans-serif;font-weight:700;letter-spacing:0}
+.nm,.nm.top{font-weight:800}
+.rank li span,#pick .line li span,#home .names span i,#home .names button i,#home .menu td:first-child{font-variant-numeric:tabular-nums}
+#home .menu td:first-child{font-weight:800}
+.yard small{letter-spacing:.08em}
+/* 굵은 제목 글꼴은 22px 안팎에서 받침이 뭉친다: 칸 제목은 Pretendard 가장 굵게, 큰 제목(로고·이름·종·전광판)은 그대로 */
+.rank h2,#home .paper h2,.paste h2,#pick .line h2,.yard.swap small{font-family:Pretendard,sans-serif;font-weight:900;letter-spacing:-.02em}
