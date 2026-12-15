@@ -56,9 +56,18 @@ const Draw = (() => {
     const n = order.length, slipCount = n >= 6 ? Math.max(1, Math.round(n * 0.15)) : 0
     const slippers = new Set(order.slice().sort(() => rand() - 0.5).slice(0, slipCount))
     // 앞쪽은 촘촘히, 뒤로 갈수록 벌어지고, 꼴찌는 한 박자 늦게(0.94 → 1.0) 들어온다
-    const finishTimes = order.map((_, k) => k === n - 1 ? duration : duration * (0.5 + 0.44 * Math.pow(k / Math.max(1, n - 2), 1.3)))
+    // 간격을 좁게 잡아야 시간축 보정보다 각자의 달리기 기복이 더 크게 보인다
+    const finishTimes = order.map((_, k) => k === n - 1 ? duration : duration * (0.68 + 0.26 * Math.pow(k / Math.max(1, n - 2), 1.15)))
     return order.map((id, k) => {
-      const pace = ROUTE.map(() => 0.6 + rand() * 0.9)   // 구간마다 다른 속도 → 역전
+      // 앞 순서일수록 '뒷심형'(초반 느림, 후반 빠름), 뒤 순서일수록 '초반 질주형'(일찍 앞서다 지침)이
+      // 많이 나오게 해서 중반 선두권이 자주 뒤집힌다
+      const f = n > 1 ? k / (n - 1) : 0, roll = rand()
+      const style = roll < 0.15 + 0.6 * f ? 'starter' : roll > 0.85 - 0.6 * (1 - f) ? 'closer' : 'steady'
+      const pace = ROUTE.map((_, i) => {
+        const along = i / (ROUTE.length - 1)
+        const shape = style === 'starter' ? 1.9 - 1.3 * along : style === 'closer' ? 0.6 + 1.3 * along : 1
+        return shape * (0.65 + rand() * 0.7)
+      })
       const keys = [{ u: 0, p: 0 }], events = []
       let u = 0, p = 0
       const dp = 0.004

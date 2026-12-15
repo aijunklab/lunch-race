@@ -46,3 +46,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .bell{font-family:'Black Han Sans';font-size:calc(30*var(--u));color:#121318;background:#ffcf3f;border:0;padding:calc(12*var(--u)) calc(26*var(--u));box-shadow:0 6px 0 #b8861a;cursor:pointer}
 .bell:disabled{opacity:.4;cursor:not-allowed}
 .order{columns:3;font-size:calc(20*var(--u));font-weight:700;margin:0}
+.flash{position:absolute;left:38%;top:30%;transform:translate(-50%,-50%) rotate(-4deg);background:#ffcf3f;color:#121318;font-family:'Black Han Sans';font-size:calc(40*var(--u));padding:calc(6*var(--u)) calc(22*var(--u));box-shadow:5px 5px 0 #121318;z-index:3100;text-align:center;line-height:1.1}
+.flash small{display:block;font-family:Pretendard;font-weight:900;font-size:calc(22*var(--u))}
+.flash[hidden]{display:none}
+.flash.pop{animation:pop .3s steps(3)}
+@keyframes pop{from{transform:translate(-50%,-50%) rotate(-4deg) scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.flash.pop{animation:none}}

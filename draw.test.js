@@ -66,4 +66,22 @@ test('pointAt: 경로 양 끝', () => {
   const a = D.pointAt(0), b = D.pointAt(1)
   assert.deepStrictEqual([a.x, a.y], D.ROUTE[0].from); assert.deepStrictEqual([b.x, b.y], D.ROUTE.at(-1).to)
 })
+test('buildRaceScript: 선두가 여러 번 바뀐다 (엎치락뒤치락)', () => {
+  let total = 0
+  for (let seed = 1; seed <= 10; seed++) {
+    const sc = D.buildRaceScript(ids(24), D.rng(seed), 40000), leaders = []
+    for (let t = 1000; t < 40000; t += 250) { const top = D.rankAt(sc, t).find((r) => !r.done); if (top && top.id !== leaders.at(-1)) leaders.push(top.id) }
+    total += new Set(leaders).size
+  }
+  assert.ok(total / 10 >= 6, '평균 선두 수 ' + total / 10)
+})
+test('buildRaceScript: 중반 선두권 3명 중 1명 이상은 결국 늦게 들어온다', () => {
+  let hit = 0
+  for (let seed = 1; seed <= 10; seed++) {
+    const order = ids(24), sc = D.buildRaceScript(order, D.rng(seed), 40000)
+    const mid = D.rankAt(sc, 14000).slice(0, 3).map((r) => order.indexOf(r.id))
+    if (mid.some((k) => k >= 8)) hit++
+  }
+  assert.ok(hit >= 5, 'hit ' + hit)
+})
 console.log(n + ' passed')

@@ -132,6 +132,7 @@ const Race = (() => {
     bell: [[784, .35, 'sine'], [659, .35, 'sine'], [523, .35, 'sine'], [392, .6, 'sine']],   // 딩동댕동
     slip: [[600, .08], [400, .08], [250, .15]],
     arrive: [[880, .06], [1320, .1]],
+    lead: [[660, .07], [990, .07], [1320, .12]],
     last: [[523, .12], [659, .12], [784, .12], [1047, .4]]
   }
 
@@ -166,6 +167,8 @@ const Race = (() => {
     const bubTeacher = put('뛰지 마!', 'bub', 202, 40), bubCook = put('줄 서세요~', 'bub', 39, 101)
     const bubSlip = put('으악!', 'bub'), bubLast = put('마지막 주자 도착!', 'bub big', 104, 166)
     for (const b of [bubTeacher, bubCook, bubSlip, bubLast]) b.hidden = true
+    const flash = put('', 'flash'); flash.hidden = true
+    let leader = null, flashUntil = 0
 
     // 순위판
     rankEl.style.setProperty('--n', runners.length)
@@ -234,6 +237,14 @@ const Race = (() => {
 
       // 시계: 12:30:00부터
       const sec = Math.floor(t / 1000); clockEl.textContent = '12:' + String(30 + Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
+
+      // 선두가 바뀌면 크게 알린다 (출발 직후 4초는 제외)
+      const top = ranking.find((r) => !r.done)
+      if (top && top.id !== leader) {
+        if (leader && t > 4000 && t < end - 500) { flash.innerHTML = '선두 교체!<small>' + esc(nameOf[top.id]) + '</small>'; flash.hidden = false; flash.classList.remove('pop'); void flash.offsetWidth; flash.classList.add('pop'); flashUntil = t + 1600; beep(SND.lead) }
+        leader = top.id
+      }
+      if (t > flashUntil) flash.hidden = true
 
       if (t - rankAt > 200) {
         rankAt = t
