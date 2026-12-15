@@ -7,29 +7,30 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div class="screen">
-  <section id="home" class="board">
-    <div class="hud"><b>급식실 달리기<small>역할 드래프트</small></b></div>
-    <div class="pins">
-      <div class="note">
-        <h2>우리 반 명단 <span id="count" class="chip">0명</span></h2>
-        <p class="hint">한 줄에 한 명씩 적거나 엑셀에서 복사해 붙여넣어요</p>
-        <div class="lines" id="lines"><ol id="nums" aria-hidden="true"></ol><textarea id="names" spellcheck="false" aria-label="학생 명단, 한 줄에 한 명"></textarea></div>
+  <section id="home">
+   <div class="fix">
+    <div class="hud"><b>급식실 달리기<small>역할 드래프트</small></b><button class="gear" aria-label="선생님 설정">⚙</button></div>
+    <div class="board">
+      <div class="paper">
+        <h2>우리 반 명단<small id="count">0명</small></h2>
+        <div class="cls" id="cls"></div>
+        <div class="names" id="names"></div>
+        <button class="act" id="paste-open">명단 붙여넣기</button>
       </div>
-      <div class="chalk">
-        <div class="ring">
-          <canvas id="bellpx" width="20" height="18" aria-hidden="true"></canvas>
-          <button id="go" class="bell">종 울리기</button>
-          <p id="go-msg"></p>
-        </div>
-        <ol class="rules">
-          <li><b>종이 울리면</b>2-2반 문이 열려요</li>
-          <li><b>선생님 앞에서는</b>뛰면 안 돼요</li>
-          <li><b>젖은 바닥</b>미끄러질 수 있어요</li>
-          <li><b>손 씻고</b>급식 줄에 서요</li>
-          <li><b>줄 선 순서대로</b>역할을 골라요</li>
-        </ol>
+      <div class="paper menu">
+        <h2>오늘 고를 것<small>식단표에서 하나 골라요</small></h2>
+        <table id="bundles"></table>
+        <button class="add" disabled title="다음 단계에서 열려요">새 묶음 만들기</button>
+        <div class="ok" id="fit"></div>
+      </div>
+      <div class="bellbox">
+        <div class="cnt" id="today"></div>
+        <canvas id="bell" width="20" height="20"></canvas>
+        <button class="bell" id="go">종 울리기</button>
+        <p id="go-msg">종이 울리면 2-2반 문이 열리고<br>급식실 달리기가 시작돼요</p>
       </div>
     </div>
+   </div>
   </section>
   <section id="race" hidden>
     <canvas id="c" width="400" height="225"></canvas>
@@ -45,6 +46,14 @@
     </div>
   </section>
 </div>
+<dialog class="paste" id="paste">
+  <form method="dialog">
+    <h2 id="paste-title">명단 붙여넣기</h2>
+    <p>한 줄에 한 명씩 적거나 엑셀에서 이름 칸을 복사해 붙여넣어요</p>
+    <textarea id="paste-text" spellcheck="false" aria-label="학생 명단, 한 줄에 한 명"></textarea>
+    <div class="row"><span id="paste-count"></span><button value="cancel">취소</button><button value="ok" class="ok">저장</button></div>
+  </form>
+</dialog>
 <script src="draw.js"></script>
 <script src="race.js"></script>
 <script src="app.js"></script>
