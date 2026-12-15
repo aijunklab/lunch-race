@@ -260,8 +260,8 @@ const Race = (() => {
       bubSlip.hidden = !slipNow; if (slipNow) move(bubSlip, slipNow[0] + 16, slipNow[1] - 10)
       if (done.length > arrived) { arrived = done.length; beep(arrived === runners.length ? SND.last : SND.arrive) }
 
-      // 시계: 12:30:00부터
-      const sec = Math.floor(t / 1000); clockEl.textContent = '12:' + String(30 + Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
+      // 시계: 지금 실제 시각 (교실 벽시계와 같은 시간이 떠야 실감 난다)
+      const d = new Date(); clockEl.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((v) => String(v).padStart(2, '0')).join(':')
 
       const top = ranking.find((r) => !r.done)
       if (top && top.id !== cand) { cand = top.id; candSince = t }
