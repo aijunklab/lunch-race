@@ -167,8 +167,8 @@ const Race = (() => {
     const bubTeacher = put('뛰지 마!', 'bub', 202, 40), bubCook = put('줄 서세요~', 'bub', 39, 101)
     const bubSlip = put('으악!', 'bub'), bubLast = put('마지막 주자 도착!', 'bub big', 104, 166)
     for (const b of [bubTeacher, bubCook, bubSlip, bubLast]) b.hidden = true
-    const flash = put('', 'flash'); flash.hidden = true
-    let leader = null, flashUntil = 0
+    const flash = put('', 'flash', 188, 127); flash.hidden = true
+    let leader = null, flashUntil = 0, lastFlash = -1e9, cand = null, candSince = 0
 
     // 순위판
     rankEl.style.setProperty('--n', runners.length)
@@ -240,8 +240,9 @@ const Race = (() => {
 
       // 선두가 바뀌면 크게 알린다 (출발 직후 4초는 제외)
       const top = ranking.find((r) => !r.done)
-      if (top && top.id !== leader) {
-        if (leader && t > 4000 && t < end - 500) { flash.innerHTML = '선두 교체!<small>' + esc(nameOf[top.id]) + '</small>'; flash.hidden = false; flash.classList.remove('pop'); void flash.offsetWidth; flash.classList.add('pop'); flashUntil = t + 1600; beep(SND.lead) }
+      if (top && top.id !== cand) { cand = top.id; candSince = t }
+      if (top && top.id !== leader && t - candSince > 800) {
+        if (leader && t > 4000 && t < end - 500 && t - lastFlash > 5000) { lastFlash = t; flash.innerHTML = '선두 교체!<small>' + esc(nameOf[top.id]) + '</small>'; flash.hidden = false; flash.classList.remove('pop'); void flash.offsetWidth; flash.classList.add('pop'); flashUntil = t + 1600; beep(SND.lead) }
         leader = top.id
       }
       if (t > flashUntil) flash.hidden = true

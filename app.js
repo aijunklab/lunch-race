@@ -20,7 +20,8 @@ $('go').addEventListener('click', () => {
     onEnd: (ids) => {
       const nameOf = Object.fromEntries(runners.map((r) => [r.id, r.name]))
       $('order').innerHTML = ''
-      ids.forEach((id) => { const li = document.createElement('li'); li.textContent = nameOf[id]; $('order').append(li) })
+      $('order').style.gridTemplateRows = 'repeat(' + Math.ceil(ids.length / 4) + ', 1fr)'
+      ids.forEach((id, k) => { const li = document.createElement('li'), b = document.createElement('span'); b.textContent = k + 1; li.append(b, nameOf[id]); $('order').append(li) })
       show('result')
     }
   })
