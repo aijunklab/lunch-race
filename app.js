@@ -241,19 +241,26 @@ $('v-order').addEventListener('click', () => { view = 'order'; sel = null; rende
 $('v-item').addEventListener('click', () => { view = 'item'; renderResult() })
 $('print-btn').addEventListener('click', () => print())
 $('home-btn').addEventListener('click', () => { show('home'); renderHome() })
-// 인쇄용 A4: 식권 모양 줄 순서 + 항목별 카드 (가산점은 결과 데이터에 아예 없다)
+// 인쇄용 A4 (가산점은 결과 데이터에 아예 없다)
+// 고를 것이 있으면 1장: 교실 게시판에 거는 항목별 포스터, 2장: 줄 순서표. 순서 정하기는 줄 순서표 한 장
 function renderPrint() {
   const ab = R.absent.map((_, i) => 'a' + i), has = R.items.length > 0, n = R.order.length
-  const role = (id) => (R.picks[id] == null ? '<em class="blank"></em>' : '<em>' + esc(R.items[R.picks[id]].name) + '</em>')
-  const cols = has ? 2 : n > 30 ? 3 : 2, rows = Math.ceil(n / cols)
-  const [y, m, d] = R.date.split('-')
-  let h = '<header><div><small>급식실 달리기</small><h1>' + esc(R.title + ' ' + R.bname) + '</h1></div><p>' + y + '. ' + +m + '. ' + +d + '.<br><span>' + n + '명' + (ab.length ? ', 결석 ' + ab.length + '명' : '') + '</span></p></header>'
-  h += '<h2>급식 줄 순서</h2><ol class="pv-order' + (has ? '' : ' only') + '" style="--rows:' + rows + ';--cols:' + cols + '">' + R.order.map((id, k) => '<li><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (has ? role(id) : '') + '</li>').join('') + '</ol>'
-  if (ab.length) h += '<p class="pv-absent"><b>결석</b>' + ab.map((id) => esc(nameOf(id)) + (has && R.picks[id] != null ? ' (' + esc(R.items[R.picks[id]].name) + ')' : '')).join(', ') + '</p>'
-  if (has) h += '<h2>' + esc(R.bname) + ' 항목별</h2><div class="pv-items">' + R.items.map((it, i) => {
-    const who = [...R.order, ...ab].filter((id) => R.picks[id] === i)
-    return '<div class="pv-card"><h3><canvas data-icon="' + it.icon + '"></canvas>' + esc(it.name) + '<small>' + who.length + '/' + it.seats + '</small></h3><p>' + (who.map((id) => esc(nameOf(id))).join(', ') || '&nbsp;') + '</p></div>'
-  }).join('') + '</div>'
+  const [y, m, d] = R.date.split('-'), when = y + '. ' + +m + '. ' + +d + '.'
+  const head = (sub) => '<header><div><small>' + sub + '</small><h1>' + esc(R.title + ' ' + R.bname) + '</h1></div><p>' + when + '<br><span>' + n + '명' + (ab.length ? ', 결석 ' + ab.length + '명' : '') + '</span></p></header>'
+  const cols = n > 30 ? 3 : 2, rows = Math.ceil(n / cols)
+  const orderList = '<ol class="pv-order' + (has ? '' : ' only') + '" style="--rows:' + rows + ';--cols:' + cols + '">' + R.order.map((id, k) =>
+    '<li><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (has ? (R.picks[id] == null ? '<em class="blank"></em>' : '<em>' + esc(R.items[R.picks[id]].name) + '</em>') : '') + '</li>').join('') + '</ol>'
+  const absentLine = ab.length ? '<p class="pv-absent"><b>결석</b>' + ab.map((id) => esc(nameOf(id)) + (has && R.picks[id] != null ? ' (' + esc(R.items[R.picks[id]].name) + ')' : '')).join(', ') + '</p>' : ''
+  let h = ''
+  if (has) {
+    const k = R.items.length, pc = k <= 6 ? 2 : 3
+    const left = [...R.order, ...ab].filter((id) => R.picks[id] == null)
+    h += '<div class="pv-page fill">' + head('급식실 달리기로 정했어요') + '<div class="pv-poster' + (k <= 6 ? ' big' : '') + '" style="--pc:' + pc + '">' + R.items.map((it, i) => {
+      const who = [...R.order, ...ab].filter((id) => R.picks[id] === i)
+      return '<div class="pv-card"><h3><canvas data-icon="' + it.icon + '"></canvas><span>' + esc(it.name) + '</span></h3><ul>' + (who.map((id) => '<li>' + esc(nameOf(id)) + '</li>').join('') || '<li class="none">비어 있음</li>') + '</ul></div>'
+    }).join('') + '</div>' + (left.length ? '<p class="pv-absent"><b>아직 안 정함</b>' + left.map((id) => esc(nameOf(id))).join(', ') + '</p>' : '') + '</div>'
+    h += '<div class="pv-page">' + head('급식 줄 순서') + orderList + absentLine + '</div>'
+  } else h += '<div class="pv-page">' + head('급식실 달리기로 정했어요') + orderList + absentLine + '</div>'
   $('print').innerHTML = h
   for (const c of $('print').querySelectorAll('canvas[data-icon]')) Pick.icon(c, Pick.SPR[c.dataset.icon] || Pick.SPR.star)
 }

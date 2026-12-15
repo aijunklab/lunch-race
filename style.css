@@ -280,43 +280,60 @@ section[hidden]{display:none}
 .pending .chip.sel{background:#ffcf3f;color:#121318;border-color:#ffcf3f}
 #pick .line li{max-height:30px}
 
-/* 인쇄: A4 한 장. 흑백 프린터에서도 읽히게 검정 선 위주, 노랑은 포인트만 */
-.print{display:none;color:#121318;font-family:Pretendard,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.print header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #121318;padding-bottom:3mm;margin-bottom:5mm}
-.print header small{display:inline-block;font-family:'DotGothic16';font-size:10pt;background:#ffcf3f;padding:.5mm 2mm;margin-bottom:1.5mm}
-.print h1{margin:0;font-family:'Black Han Sans';font-weight:400;font-size:24pt;line-height:1.1}
-.print header p{margin:0;text-align:right;font-family:'DotGothic16';font-size:12pt;line-height:1.5}
-.print header p span{font-family:Pretendard;font-size:10pt;color:#5d6070}
-.print h2{margin:0 0 2.5mm;font-family:'Black Han Sans';font-weight:400;font-size:13pt;display:flex;align-items:center;gap:3mm}
-.print h2::after{content:"";flex:1;border-top:1px dashed #8d8e99}
-.pv-order{list-style:none;margin:0 0 4mm;padding:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;gap:1.6mm 5mm}
-.pv-order li{display:flex;align-items:stretch;border:1.2px solid #121318;height:7.6mm;break-inside:avoid}
-
-.pv-order span{width:9mm;display:grid;place-items:center;background:#121318;color:#fff;font-family:'DotGothic16';font-size:11pt;border-right:1.5px dashed #fff;flex:none}
+/* 인쇄: A4. 흑백 프린터에서도 읽히게 검정 선 위주, 노랑은 포인트만. 칸 높이를 고정하지 않아 글자가 겹치지 않는다 */
+.print{display:none;color:#121318;font-family:Pretendard,sans-serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pv-page+.pv-page{break-before:page}
+.print header{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:3px solid #121318;padding-bottom:3mm;margin-bottom:6mm}
+.print header small{display:inline-block;font-size:10pt;font-weight:800;background:#ffcf3f;padding:.6mm 2.2mm;margin-bottom:2mm}
+.print h1{margin:0;font-family:'Black Han Sans';font-weight:400;font-size:26pt;line-height:1.15}
+.print header p{margin:0;text-align:right;font-size:12pt;font-weight:800;line-height:1.5;white-space:nowrap}
+.print header p span{font-size:10pt;font-weight:600;color:#5d6070}
+/* 줄 순서표 */
+.pv-order{list-style:none;margin:0 0 5mm;padding:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;gap:2mm 6mm}
+.pv-order li{display:grid;grid-template-columns:10mm minmax(0,1fr) auto;align-items:center;column-gap:3mm;border:1.2px solid #121318;min-height:9mm;break-inside:avoid}
+.pv-order span{align-self:stretch;display:grid;place-items:center;background:#121318;color:#fff;font-weight:800;font-size:11pt;border-right:1.5px dashed #fff}
 .pv-order li:nth-child(-n+3) span{background:#ffcf3f;color:#121318}
-.pv-order b{display:flex;align-items:center;padding:0 3mm;font-size:11.5pt;font-weight:800;white-space:nowrap}
-
-.pv-order em{margin-left:auto;display:flex;align-items:center;padding:0 3mm;font-style:normal;font-size:10pt;font-weight:700;color:#2f5a45;white-space:nowrap;overflow:hidden}
-.pv-order em.blank{width:22mm;margin:0 3mm 1.6mm auto;padding:0;border-bottom:1px solid #8d8e99}
-.pv-absent{margin:0 0 5mm;font-size:10pt}
-.pv-absent b{display:inline-block;border:1.2px solid #c0392b;color:#c0392b;padding:0 1.5mm;margin-right:2mm;font-size:9pt}
-.pv-items{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm}
-.pv-items .pv-card{border:1.2px solid #121318;padding:2mm 2.5mm;break-inside:avoid}
-.pv-items h3{margin:0 0 1.2mm;display:flex;align-items:center;gap:2mm;font-size:11pt;font-weight:900}
-.pv-items h3 canvas{width:7mm;height:6mm;image-rendering:pixelated;flex:none}
-.pv-items h3 small{margin-left:auto;font-family:'DotGothic16';font-weight:400;font-size:9pt;color:#5d6070}
-.pv-items p{margin:0;font-size:10pt;line-height:1.45;color:#3f4250}
+.pv-order b{font-size:12pt;font-weight:800;padding:1.2mm 0;line-height:1.25}
+.pv-order em{font-style:normal;font-size:10.5pt;font-weight:700;color:#2f5a45;text-align:right;padding:1.2mm 3mm 1.2mm 0;line-height:1.25;max-width:32mm}
+.pv-order em.blank{width:24mm;height:5mm;margin-right:3mm;padding:0;border-bottom:1px solid #8d8e99;align-self:end;margin-bottom:1.8mm}
+.pv-order.only{gap:2.6mm 6mm}
+.pv-order.only li{min-height:12.5mm;grid-template-columns:13mm minmax(0,1fr)}
+.pv-order.only span{font-size:15pt}
+.pv-order.only b{font-size:16pt}
+.pv-absent{margin:0 0 4mm;font-size:11pt;line-height:1.6}
+.pv-absent b{display:inline-block;border:1.2px solid #c0392b;color:#c0392b;padding:0 2mm;margin-right:2.5mm;font-size:9.5pt}
+/* 게시판 포스터: 항목별 큰 카드 */
+.pv-poster{display:grid;grid-template-columns:repeat(var(--pc),minmax(0,1fr));gap:4mm;margin-bottom:5mm}
+.pv-card{border:2px solid #121318;break-inside:avoid;display:flex;flex-direction:column}
+.pv-card h3{margin:0;display:flex;align-items:center;gap:3mm;padding:2.5mm 3mm;background:#fff6d6;border-bottom:2px solid #121318;font-size:15pt;font-weight:900;line-height:1.2}
+.pv-card h3 canvas{width:11mm;height:9.3mm;image-rendering:pixelated;flex:none}
+.pv-card ul{list-style:none;margin:0;padding:2.5mm 3mm 3mm;display:flex;flex-wrap:wrap;gap:1.5mm 4mm}
+.pv-card li{font-size:14pt;font-weight:800;line-height:1.3}
+.pv-card li.none{font-size:11pt;font-weight:600;color:#8d8e99}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff!important}
   .screen,dialog{display:none!important}
   .print{display:block}
 }
-/* 시험용 미리보기: body.pv면 화면에 인쇄 모양을 띄운다 */
+/* 시험용 미리보기: body.pv면 화면에 인쇄 모양을 종이처럼 띄운다 */
 body.pv{background:#9a9ca6!important;padding:8mm 0}
 body.pv .screen{display:none}
-body.pv .print{display:block;width:186mm;min-height:273mm;margin:0 auto;padding:12mm;background:#fff;box-sizing:content-box}
-.pv-order.only{gap:2.4mm 5mm}
-.pv-order.only li{height:12.5mm}
-.pv-order.only span{width:12mm;font-size:15pt}
-.pv-order.only b{font-size:16pt;padding:0 4mm}
+body.pv .print{display:block}
+body.pv .pv-page{width:186mm;min-height:273mm;margin:0 auto 8mm;padding:12mm;background:#fff;box-sizing:content-box}
+/* 포스터 장은 종이를 꽉 채운다: 카드가 남는 높이를 나눠 갖고, 넘치면 늘어난다 */
+.pv-page.fill{height:270mm;display:flex;flex-direction:column}
+.pv-page.fill .pv-poster{flex:1;grid-auto-rows:minmax(min-content,1fr)}
+.pv-card h3{font-size:17pt;padding:3mm 3.5mm}
+.pv-card h3 canvas{width:13mm;height:11mm}
+.pv-card ul{flex:1;align-content:center;padding:3mm 3.5mm;gap:2mm 5mm}
+.pv-card li{font-size:17pt}
+.pv-order li{min-height:11mm}
+.pv-order b{font-size:13pt}
+.pv-order em{font-size:11pt}
+body.pv .pv-page.fill{height:273mm;min-height:0}
+.pv-poster.big .pv-card h3{font-size:21pt}
+.pv-poster.big .pv-card h3 canvas{width:15mm;height:12.7mm}
+.pv-poster.big .pv-card li{font-size:22pt}
+.pv-poster.big .pv-card ul{gap:3mm 7mm;padding:4mm 5mm}
+.pv-order li{min-height:12mm}
