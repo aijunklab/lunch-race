@@ -26,7 +26,7 @@ section[hidden]{display:none}
 #race .menu b{color:#ffcf3f;font-weight:400}
 .nm{position:absolute;transform:translate(-50%,-100%);font-family:'DotGothic16';font-size:calc(12*var(--u));line-height:1;color:#fff;background:#121318d9;padding:2px 4px 3px;white-space:nowrap}
 .nm.top{font-size:calc(14*var(--u));background:#ffcf3f;color:#121318}
-.nm.side{transform:translate(0,-50%)}
+.nm.side{transform:translate(-100%,-50%);font-size:calc(12*var(--u))}
 .nm.sit{display:none}
 .bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#121318;font-weight:900;font-size:calc(14*var(--u));padding:calc(5*var(--u)) calc(9*var(--u));border-radius:3px;box-shadow:3px 3px 0 #121318;white-space:nowrap;z-index:3000}
 .bub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}

@@ -33,9 +33,9 @@ const Draw = (() => {
     { name: '2층 복도', from: [224, 58], to: [280, 60] },
     { name: '계단', from: [280, 60], to: [302, 122] },
     { name: '계단', from: [302, 122], to: [284, 186] },
-    { name: '1층 복도', from: [270, 184], to: [130, 184] },
-    { name: '손 씻는 중', from: [130, 184], to: [124, 174] },
-    { name: '1층 복도', from: [124, 174], to: [104, 184] }]
+    { name: '1층 복도', from: [270, 184], to: [186, 184] },
+    { name: '손 씻는 중', from: [186, 184], to: [180, 174] },
+    { name: '1층 복도', from: [180, 174], to: [104, 184] }]   // 손 씻고 급식실 문까지 마지막 질주
   ROUTE.forEach((r) => (r.len = Math.hypot(r.to[0] - r.from[0], r.to[1] - r.from[1])))
   const TOTAL = ROUTE.reduce((s, r) => s + r.len, 0)
   let acc = 0
@@ -48,7 +48,7 @@ const Draw = (() => {
     const r = segAt(p), k = r.p1 > r.p0 ? (p - r.p0) / (r.p1 - r.p0) : 1
     return { x: r.from[0] + (r.to[0] - r.from[0]) * k, y: r.from[1] + (r.to[1] - r.from[1]) * k, name: r.name, dir: Math.sign(r.to[0] - r.from[0]) }
   }
-  const SLIP_P = ROUTE[6].p0 + (ROUTE[6].p1 - ROUTE[6].p0) * 0.35   // 1층 젖은 바닥
+  const SLIP_P = ROUTE[6].p0 + (ROUTE[6].p1 - ROUTE[6].p0) * 0.55   // 1층 젖은 바닥(x≈224)
 
   // 결과(order)는 이미 정해져 있다. 각자 들쭉날쭉한 가상 달리기를 만든 뒤
   // 시간축만 늘이고 줄여서 정해진 순서와 간격으로 도착하게 맞춘다.
@@ -68,7 +68,7 @@ const Draw = (() => {
       const pace = ROUTE.map((_, i) => {
         const along = i / (ROUTE.length - 1)
         const shape = style === 'starter' ? 1.9 - 1.3 * along : style === 'closer' ? 0.6 + 1.3 * along : 1
-        return shape * (0.45 + rand() * 1.2) * (i === fast ? 1.9 : 1) * (i === slow && slow !== fast ? 0.5 : 1)
+        return shape * (0.4 + rand() * 1.35) * (i === fast ? 2.3 : 1) * (i === slow && slow !== fast ? 0.45 : 1)
       })
       const keys = [{ u: 0, p: 0 }], events = []
       let u = 0, p = 0

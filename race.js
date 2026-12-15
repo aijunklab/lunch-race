@@ -45,9 +45,9 @@ const Race = (() => {
     tiles(104, 172, 170, 34, '#dcd6c4', '#d2cbb7')
     rect(104, 168, 170, 4, WALL); rect(104, 206, 170, 4, WALL)
     for (let x = 120; x < 262; x += 30) { rect(x, 207, 16, 2, '#9fd4ff'); rect(x + 7, 207, 1, 2, '#fff') }
-    // 세면대 (급식실 문 옆, 벽에 붙은 개수대 + 수도꼭지 3개)
-    rect(110, 172, 30, 6, '#e3e8ee'); rect(111, 173, 28, 3, '#9fd3ff'); rect(110, 178, 30, 1, '#8f99a5')
-    for (const x of [115, 124, 133]) { rect(x, 170, 2, 4, '#b7c0ca'); rect(x, 173, 1, 1, '#d8f0ff') }
+    // 세면대 (1층 복도 가운데 벽, 개수대 + 수도꼭지 3개) — 씻고 나서 급식실 문까지 한 번 더 달린다
+    rect(166, 172, 30, 6, '#e3e8ee'); rect(167, 173, 28, 3, '#9fd3ff'); rect(166, 178, 30, 1, '#8f99a5')
+    for (const x of [171, 180, 189]) { rect(x, 170, 2, 4, '#b7c0ca'); rect(x, 173, 1, 1, '#d8f0ff') }
     // 젖은 바닥 + 표지판
     rect(208, 191, 32, 4, '#7cc4ff'); rect(212, 190, 20, 1, '#b9e1ff'); rect(236, 195, 6, 1, '#7cc4ff')
     sprite(244, 180, ['..Y..', '.YKY.', '.YKY.', 'YYYYY', 'Y...Y'], { Y: '#ffcf3f', K: '#121318' })
@@ -161,7 +161,7 @@ const Race = (() => {
     put('<b>오늘의 메뉴</b><br>돈가스 쌀밥 미역국', 'menu', 72, 103)
     const place = (t, x, y, cls = '') => put(t, 'place ' + cls, x, y)
     place('2-1', 11, 19, 'plate'); place('2-2', 83, 19, 'plate on'); place('2-3', 155, 19, 'plate')
-    place('걷기 구간', 200, 80, 'zone'); place('손 씻기', 125, 179, 'zone'); place('미끄럼 주의', 224, 197, 'zone')
+    place('걷기 구간', 200, 80, 'zone'); place('손 씻기', 181, 161, 'zone'); place('미끄럼 주의', 224, 197, 'zone')
     place('2층', 296, 44, 'floor'); place('1층', 296, 199, 'floor'); place('급식실', 40, 211, 'room')
     const tags = Object.fromEntries(runners.map((r) => [r.id, put(esc(r.name), 'nm')]))
     const bubTeacher = put('뛰지 마!', 'bub', 202, 40), bubCook = put('줄 서세요~', 'bub', 39, 101)
@@ -196,7 +196,7 @@ const Race = (() => {
       done.forEach((r, k) => {
         const i = idx[r.id]
         if (k < seatedN) { const [x, y] = SEATS[k % SEATS.length]; draws.push([y, () => seated(x, y, i)]); move(tags[r.id], x + 3, y - 1); tags[r.id].className = 'nm sit' }   // 앉은 아이 이름표는 숨긴다(순위판에 있음)
-        else { const [x, y] = LINE[k - seatedN]; draws.push([y, () => kid(x, y, i, 0, 1)]); move(tags[r.id], x + 11, y + 5); tags[r.id].className = 'nm top side'; tags[r.id].textContent = k === done.length - 1 ? (k + 1) + '. ' + nameOf[r.id] : k + 1 }
+        else { const [x, y] = LINE[k - seatedN]; draws.push([y, () => kid(x, y, i, 0, 1)]); move(tags[r.id], x - 3, y + 5); tags[r.id].className = 'nm top side'; tags[r.id].textContent = (k + 1) + '. ' + nameOf[r.id] }
       })
       let slipNow = null, walking = false
       for (const r of ranking) {
