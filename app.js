@@ -36,7 +36,7 @@ function renderHome() {
   $('today').textContent = c.name + ' ' + b.name
   $('go').disabled = !v.ok
   $('go-msg').className = v.ok ? '' : 'warn'
-  $('go-msg').innerHTML = v.ok ? '종이 울리면 2-2반 문이 열리고<br>급식실 달리기가 시작돼요' : esc(v.errors[0])
+  $('go-msg').innerHTML = v.ok ? '종이 울리면 ' + esc(c.name) + ' 문이 열리고<br>급식실 달리기가 시작돼요' : esc(v.errors[0])
 }
 $('cls').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return
@@ -188,7 +188,7 @@ function startRace(p) {
   const runners = p.names.map((name, i) => ({ id: 's' + i, name }))
   show('race')
   Race.start({
-    canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
+    canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), room: p.title, runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
     onEnd: () => { if (!p.pick) return finish(p, { order: p.order, items: [], picks: {} }); p.phase = 'pick'; saveP(p); startPick(p) }
   })

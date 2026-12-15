@@ -141,7 +141,14 @@ const Race = (() => {
 
   // canvas: 400×225 캔버스, labels: 이름표 겹 요소, rankEl: 순위 <ol>, footEl: 순위 아래 줄, clockEl: 시계
   // runners: [{id, name}] (id = drawOrder에 넣은 값), script: Draw.buildRaceScript 결과
-  function start({ canvas, labels, rankEl, footEl, clockEl, runners, script, onEnd, startAt = 0 }) {
+  // 교실 표지판: 가운데는 우리 반, 양옆은 "3반"이면 2반·4반처럼 이웃 번호, 아니면 비워 둔다
+  function rooms(name) {
+    const m = /^(.*?)(\d+)(반?)$/.exec(name || '')
+    if (!m) return ['', name || '', '']
+    const n = +m[2], nb = (k) => (k >= 1 ? m[1] + k + m[3] : '')
+    return [nb(n - 1), name, nb(n + 1)]
+  }
+  function start({ canvas, labels, rankEl, footEl, clockEl, runners, script, onEnd, startAt = 0, room = '' }) {
     stop()
     g = canvas.getContext('2d')
     const map = document.createElement('canvas'); map.width = 400; map.height = 225
@@ -160,7 +167,8 @@ const Race = (() => {
     const move = (el, x, y) => { el.style.left = x / 4 + '%'; el.style.top = y / 2.25 + '%' }
     put('<b>오늘의 메뉴</b><br>돈가스 쌀밥 미역국', 'menu', 72, 103)
     const place = (t, x, y, cls = '') => put(t, 'place ' + cls, x, y)
-    place('2-1', 11, 19, 'plate'); place('2-2', 83, 19, 'plate on'); place('2-3', 155, 19, 'plate')
+    const [r1, r2, r3] = rooms(room)
+    if (r1) place(r1, 11, 19, 'plate'); place(r2, 83, 19, 'plate on'); if (r3) place(r3, 155, 19, 'plate')
     place('걷기 구간', 200, 80, 'zone'); place('손 씻기', 181, 161, 'zone'); place('미끄럼 주의', 224, 197, 'zone')
     place('2층', 296, 44, 'floor'); place('1층', 296, 199, 'floor'); place('급식실', 40, 211, 'room')
     const tags = Object.fromEntries(runners.map((r) => [r.id, put(esc(r.name), 'nm')]))
