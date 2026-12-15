@@ -356,3 +356,15 @@ body.pv .pv-page.fill{height:273mm;min-height:0}
 #pick .line .tools{flex-wrap:wrap}
 #pick .line .tools #pk-rest{flex-basis:100%;order:-1;background:#2f5a45;border-color:#2f5a45;color:#fff}
 #pick .line li em i{font-style:normal;font-size:10px;margin-left:4px;padding:0 3px;background:#ffcf3f;color:#121318}
+
+/* 경주: 빨리 보기, 카운트다운 */
+.mute.on{background:#ffcf3f;color:#121318;border-color:#ffcf3f}
+.countdown{position:absolute;left:0;top:8.5%;width:80%;bottom:0;display:grid;place-items:center;font-family:'Black Han Sans';font-size:calc(200*var(--u));color:#ffcf3f;text-shadow:0 calc(8*var(--u)) 0 #121318,0 0 calc(30*var(--u)) #000a;pointer-events:none;z-index:5}
+.countdown[hidden]{display:none}
+.countdown.pop{animation:cd .9s ease-out}
+@keyframes cd{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}100%{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.countdown.pop{animation:none}}
+/* 고르기: 지난번 역할 */
+#pick .now .last{margin-top:4px;font:700 14px Pretendard;color:#ffcf3f}
+#pick .now .last:empty{display:none}
+.countdown{z-index:30;background:#121318a0}

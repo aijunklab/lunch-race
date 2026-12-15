@@ -133,8 +133,10 @@ const Race = (() => {
     slip: [[600, .08], [400, .08], [250, .15]],
     arrive: [[880, .06], [1320, .1]],
     lead: [[660, .07], [990, .07], [1320, .12]],
-    last: [[523, .12], [659, .12], [784, .12], [1047, .4]]
+    last: [[523, .12], [659, .12], [784, .12], [1047, .4]],
+    tick: [[523, .12]]
   }
+  let ctl = null   // 지금 경주의 빨리 보기·건너뛰기 손잡이
 
   let raf = 0
   function stop() { cancelAnimationFrame(raf); raf = 0 }
@@ -188,12 +190,23 @@ const Race = (() => {
     const lis = [...rankEl.children]
     let prevRank = {}, prevAt = -1e9, moves = {}, rankAt = -1e9, arrived = 0
 
-    const t0 = performance.now() - startAt
+    // 경주 시계: 실제 시간 × 배속. 처음부터 시작하면 3, 2, 1 카운트다운 뒤 출발
+    let t = startAt, prevNow = null, rate = 1, hold = startAt ? 0 : 3000, shown = 0
+    const count = document.getElementById('countdown')
+    ctl = { setSpeed: (s) => (rate = s), skip: () => { hold = 0; t = Math.max(t, end + 2500) } }
     let lastSlip = new Set()
-    beep(SND.bell)
+    if (!hold) beep(SND.bell)
 
     function frame(now) {
-      const t = now - t0
+      const dt = prevNow == null ? 0 : now - prevNow
+      prevNow = now
+      if (hold > 0) {
+        hold -= dt
+        const n = Math.ceil(hold / 1000)
+        yard.style.visibility = hold > 0 ? 'hidden' : ''   // 카운트다운 동안 가운데 전광판은 숨김
+        if (n !== shown) { shown = n; count.hidden = n <= 0; if (n > 0) { count.textContent = n; pop(count); beep(SND.tick) } }
+        if (hold <= 0) { count.hidden = true; yard.style.visibility = ''; beep(SND.bell) }
+      } else t += dt * rate
       g.drawImage(map, 0, 0)
       const ranking = Draw.rankAt(script, t)
       const done = ranking.filter((r) => r.done)
@@ -299,12 +312,12 @@ const Race = (() => {
       }
 
       if (t >= end) {
-        if (t >= end + 2500) { stop(); onEnd && onEnd(order); return }
+        if (t >= end + 2500) { stop(); count.hidden = true; onEnd && onEnd(order); return }
       }
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
   }
 
-  return { start, stop, setMuted: (m) => (muted = m), isMuted: () => muted }
+  return { start, stop, setSpeed: (s) => ctl && ctl.setSpeed(s), skip: () => ctl && ctl.skip(), setMuted: (m) => (muted = m), isMuted: () => muted }
 })()

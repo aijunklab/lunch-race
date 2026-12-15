@@ -276,4 +276,9 @@ test('명단은 38명까지 (경주 화면 자리 수)', () => {
   const st = D.loadAll(JSON.stringify({ classes: [{ id: 'c1', name: '1반', students: many }] }), '2026-12-15')
   assert.strictEqual(st.classes[0].students.length, 38); assert.strictEqual(D.MAX_STUDENTS, 38)
 })
+test('출발 전 순위판이 결과 순서를 미리 보여 주지 않는다 (동점이면 명단 순서)', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => 's' + i)
+  const order = D.drawOrder(ids, {}, D.rng(4)), sc = D.buildRaceScript(order, D.rng(5))
+  assert.deepStrictEqual(D.rankAt(sc, 0).map((r) => r.id), ids)
+})
 console.log(n + ' passed')

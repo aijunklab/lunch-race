@@ -47,7 +47,7 @@ const Pick = (() => {
   const HAIR = ['#2b1d16', '#3a2a20', '#1d1d24', '#5a3a26', '#6b4a32']
 
   // state: Draw.newPick 결과, names: {id: 이름}, title: '2반', bundle: '1인 1역', onChange(state), onDone(state)
-  function start({ state, names, title, bundle, onChange, onDone }) {
+  function start({ state, names, title, bundle, onChange, onDone, lastOf = {} }) {
     let st = state, lastGot = -1
     $('pk-title').firstChild.textContent = title + ' 역할 고르기'
     $('pk-sub').textContent = '오늘 묶음 ' + bundle
@@ -68,13 +68,14 @@ const Pick = (() => {
         $('pk-who').textContent = '급식 줄 ' + (k + 1) + '번'
         $('pk-name').textContent = names[id]
         $('pk-say').textContent = '무엇을 할지 말해 주세요'
+        $('pk-last').textContent = lastOf[names[id]] ? '지난번: ' + lastOf[names[id]] : ''
         const nx = st.order.slice(k + 1, k + 3)
         $('pk-next').innerHTML = nx.length ? '다음 차례<br>' + nx.map((x, j) => '<b>' + (k + 2 + j) + ' ' + esc(names[x]) + '</b>').join('<br>') : '마지막 차례예요'
       } else {
         $('pk-who').textContent = free.length ? '자리가 다 찼어요' : '모두 골랐어요'
         $('pk-name').textContent = free.length ? '자유 배정 ' + free.length + '명' : '고르기 끝!'
         $('pk-say').textContent = free.length ? '남은 학생은 결과 화면에서 선생님이 정해요' : '결과 보기를 눌러 주세요'
-        $('pk-next').innerHTML = ''
+        $('pk-next').innerHTML = ''; $('pk-last').textContent = ''
       }
       ;[...counter.children].forEach((d, i) => {
         const left = Draw.left(st, i), who = st.order.filter((x) => st.picks[x] === i)

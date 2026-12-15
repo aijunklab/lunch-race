@@ -186,7 +186,7 @@ $('go').addEventListener('click', () => {
 })
 function startRace(p) {
   const runners = p.names.map((name, i) => ({ id: 's' + i, name }))
-  show('race')
+  show('race'); $('fast').textContent = '2배속'; $('fast').classList.remove('on')
   Race.start({
     canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), room: p.title, runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
@@ -196,15 +196,24 @@ function startRace(p) {
 function startPick(p) {
   show('pick'); fitScale()
   Pick.start({
-    state: p.pick, names: Object.fromEntries(p.names.map((n, i) => ['s' + i, n])), title: p.title, bundle: p.bname,
+    state: p.pick, names: Object.fromEntries(p.names.map((n, i) => ['s' + i, n])), title: p.title, bundle: p.bname, lastOf: lastRoles(p),
     onChange: (st) => { p.pick = st; saveP(p) },
     onDone: (st) => finish(p, st)
   })
+}
+// 같은 반·같은 묶음의 가장 최근 결과에서 아이별로 지난번에 맡은 것 {이름: 항목 이름}
+function lastRoles(p) {
+  const h = store.history.filter((x) => x.cls === p.cls && x.bundle === p.bundle && x.items.length).at(-1), out = {}
+  if (!h) return out
+  for (const [id, i] of Object.entries(h.picks)) { const nm = (id[0] === 's' ? h.names : h.absent)[+id.slice(1)]; if (nm != null && h.items[i]) out[nm] = h.items[i].name }
+  return out
 }
 function finish(p, st) {
   const e = { id: uid('h'), date: today(), cls: p.cls, bundle: p.bundle, title: p.title, bname: p.bname, names: p.names, absent: p.absent, order: st.order, items: st.items, picks: st.picks }
   Draw.addHistory(store, e); Draw.saveProgress(store, null); save(); showResult(e)
 }
+$('fast').addEventListener('click', () => { const on = $('fast').classList.toggle('on'); Race.setSpeed(on ? 2 : 1); $('fast').textContent = on ? '보통 속도' : '2배속' })
+$('skip').addEventListener('click', () => Race.skip())
 $('mute').addEventListener('click', () => { Race.setMuted(!Race.isMuted()); $('mute').textContent = Race.isMuted() ? '소리 끔' : '소리 켬' })
 
 // ─ 결과: 줄 순서(식권) / 항목별, 자유 배정·결석 학생은 선생님이 눌러서 넣는다 ─

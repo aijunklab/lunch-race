@@ -144,7 +144,9 @@ const Draw = (() => {
       const p = progressAt(r, t), done = t >= r.finishAt
       return { id: r.id, p, done, finishAt: r.finishAt, where: done ? '급식실 줄' : slipping(r, t) ? '미끄러짐' : segAt(p).name }
     })
-    return rows.sort((a, b) => (a.done && b.done ? a.finishAt - b.finishAt : a.done ? -1 : b.done ? 1 : b.p - a.p))
+    // 동점(출발 전 등)은 명단 순서로: 대본 순서는 곧 결과 순서라 그대로 두면 미리 들킨다
+    const idNum = (id) => +String(id).replace(/\D/g, '') || 0
+    return rows.sort((a, b) => (a.done && b.done ? a.finishAt - b.finishAt : a.done ? -1 : b.done ? 1 : b.p - a.p || idNum(a.id) - idNum(b.id)))
   }
 
   // ─ 고르기: 상태는 바꾸지 않고 새 객체를 돌려준다(되돌리기·이어하기 저장이 쉽게) ─
