@@ -375,29 +375,15 @@ body.pv .pv-page.fill{height:273mm;min-height:0}
 #pick .now .acts .last{margin-top:0;font:700 16px Pretendard;color:#d9ead8;padding:6px 12px;border:1px dashed #d9ead880;line-height:1.2}
 #pick .now .acts .last b{color:#ffcf3f;font-weight:800;margin-left:6px}
 
-/* ─ 창 비율이 16:9가 아닐 때 남는 바깥: 검은 여백 대신 각 화면의 제목 줄·바탕을 창 끝까지 이어 칠한다 ─
-   화면은 위에 붙이고(남는 곳은 옆이나 아래만), --W·--H는 .screen과 같은 계산, --L은 화면 왼쪽 끝 */
-body{place-items:start center;--W:min(100vw,177.78vh);--H:min(56.25vw,100vh);--k:calc(var(--W)/1200);--L:calc((100vw - var(--W))/2);
-  --hud:linear-gradient(#121318 0 calc(var(--H)*.085 - 3*var(--k)),#ffcf3f 0 calc(var(--H)*.085),#0000 0);
-  --side:linear-gradient(90deg,#0000 calc(var(--L) + var(--W)*.8),#121318 0);
-  --cork:radial-gradient(#a87a48 1px,#0000 1.5px) var(--L) 0/calc(7*var(--k)) calc(7*var(--k)),radial-gradient(#c99a63 1px,#0000 1.5px) calc(var(--L) + 3px) 5px/calc(11*var(--k)) calc(11*var(--k))}
-body[data-scr=home],body[data-scr=result]{background:var(--hud),linear-gradient(0deg,#8a6638 0 calc(10*var(--k)),#0000 0),var(--cork),#b98a55}
-body[data-scr=pick]{background:var(--hud),var(--side),conic-gradient(#ebe5d6 25%,#0000 0 50%,#ebe5d6 0 75%,#0000 0) var(--L) 0/calc(36*var(--k)) calc(36*var(--k)),#f4f0e6}
-body[data-scr=race]{background:var(--hud),var(--side),#262833}
-.screen{background:none}
-/* 옆이 남는 창: 게시판 양옆 나무틀은 빼고(바닥 틀은 창 끝까지 이어짐), 아래가 남는 창: 바닥 틀을 창 맨 아래로 */
-@media (min-aspect-ratio:16/9){
-  #home .board{border-left:0;border-right:0;padding-left:36px;padding-right:36px}
-  .tickets-wrap{border-left:0;border-right:0;padding-left:calc(46*var(--u));padding-right:calc(46*var(--u))}}
-@media (max-aspect-ratio:16/9){
-  #home .board{border-bottom:0;padding-bottom:36px}
-  .tickets-wrap{border-bottom:0;padding-bottom:calc(32*var(--u))}
-  body[data-scr=home],body[data-scr=result]{background:var(--hud),linear-gradient(90deg,#8a6638 0 calc(10*var(--k)),#0000 0 calc(100% - 10*var(--k)),#8a6638 0),linear-gradient(0deg,#8a6638 0 calc(10*var(--k)),#0000 0),var(--cork),#b98a55}}
-@media print{body,body[data-scr]{background:#fff}}
-/* 경주·고르기: 지도와 반찬통은 그대로 왼쪽에 붙이고, 남는 폭은 오른쪽 검은 칸(순위판·고른 결과)이 끝까지 차지한다 */
-body[data-scr=race],body[data-scr=pick]{place-items:start;--L:0px}
-body[data-scr=race] .screen,body[data-scr=pick] .screen{overflow:visible}
-#race .hud,#race .rank{right:calc(var(--W) - 100vw)}
-#pick .fix{width:calc(100vw / var(--s,1));grid-template-columns:960px 1fr}
-#race .rank{width:auto;left:80%}
-#pick .fix{height:calc(100vh / var(--s,1));grid-template-rows:57px 1fr}
+/* ─ 창 비율이 16:9가 아닐 때: 모든 화면은 16:9 판 하나를 가운데(위쪽 붙임)에 두고, 바깥은 코르크 벽으로 통일 ─
+   --W·--H는 .screen과 같은 계산, --L은 판 왼쪽 끝, --hb는 제목 줄 아래 끝 */
+body{place-items:start center;--W:min(100vw,177.78vh);--H:min(56.25vw,100vh);--k:calc(var(--W)/1200);--L:calc((100vw - var(--W))/2);--hb:calc(var(--H)*.085);
+  background:linear-gradient(#121318 0 var(--hb),#0000 0),
+    radial-gradient(#a87a48 1px,#0000 1.5px) var(--L) 0/calc(7*var(--k)) calc(7*var(--k)),radial-gradient(#c99a63 1px,#0000 1.5px) calc(var(--L) + 3px) 5px/calc(11*var(--k)) calc(11*var(--k)),#b98a55}
+.screen{background:none;z-index:1}
+/* 노란 줄: 화면마다 굵기가 달라 보이지 않게 각 제목 줄의 노란 테두리는 숨기고 창 끝에서 끝까지 한 줄로 그린다 */
+.hud,#home .hud,#pick .hud{border-bottom-color:#121318}
+body::after{content:'';position:fixed;left:0;right:0;top:calc(var(--hb) - 3*var(--k));height:max(2px,calc(3*var(--k)));background:#ffcf3f;z-index:5;pointer-events:none}
+/* 경주·고르기 판은 첫 화면 게시판처럼 나무틀을 두른다 (제목 줄 아래부터) */
+body[data-scr=race]::before,body[data-scr=pick]::before{content:'';position:fixed;left:calc(var(--L) - 10*var(--k));width:calc(var(--W) + 20*var(--k));top:var(--hb);height:calc(var(--H)*.915 + 10*var(--k));background:#8a6638;box-shadow:0 calc(8*var(--k)) calc(24*var(--k)) #0005;z-index:0}
+@media print{body,body[data-scr]{background:#fff}body::before,body::after{display:none}}
