@@ -188,7 +188,7 @@ function startRace(p) {
   const runners = p.names.map((name, i) => ({ id: 's' + i, name }))
   show('race'); $('fast').textContent = '2배속'; $('fast').classList.remove('on')
   Race.start({
-    canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), room: p.title, runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
+    canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), periodEl: $('period'), room: p.title, runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
     onEnd: () => { if (!p.pick) return finish(p, { order: p.order, items: [], picks: {} }); p.phase = 'pick'; saveP(p); startPick(p) }
   })

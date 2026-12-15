@@ -150,7 +150,7 @@ const Race = (() => {
     const n = +m[2], nb = (k) => (k >= 1 ? m[1] + k + m[3] : '')
     return [nb(n - 1), name, nb(n + 1)]
   }
-  function start({ canvas, labels, rankEl, footEl, clockEl, runners, script, onEnd, startAt = 0, room = '' }) {
+  function start({ canvas, labels, rankEl, footEl, clockEl, periodEl, runners, script, onEnd, startAt = 0, room = '' }) {
     stop()
     g = canvas.getContext('2d')
     const map = document.createElement('canvas'); map.width = 400; map.height = 225
@@ -262,6 +262,7 @@ const Race = (() => {
 
       // 시계: 지금 실제 시각 (교실 벽시계와 같은 시간이 떠야 실감 난다)
       const d = new Date(); clockEl.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((v) => String(v).padStart(2, '0')).join(':')
+      if (periodEl) periodEl.textContent = Draw.periodLabel(d.getHours(), d.getMinutes())
 
       const top = ranking.find((r) => !r.done)
       if (top && top.id !== cand) { cand = top.id; candSince = t }

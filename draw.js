@@ -277,6 +277,21 @@ const Draw = (() => {
     return { ok: !errors.length, errors, seats: items.reduce((s, x) => s + (x.seats > 0 ? x.seats : 0), 0), count: students.length }
   }
 
-  return { ICONS, MAX_STUDENTS, loadAll, validate, saveProgress, addHistory, assign, chooseRandom, randomRest, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
+  // 경주 시계 옆 문구. 흔한 시간표(9시 시작·50분 수업·10분 쉬는 시간·4교시 뒤 점심 1시간)로 어림한다
+  // shortcut: 학교마다 시간표가 달라 맞지 않을 수 있다, 선생님 설정으로 시간표를 받을 일이 생기면 그때 바꾼다
+  function periodLabel(h, m) {
+    const t = h * 60 + m
+    if (t < 420) return '방과 후'   // 새벽은 학교 밖 시간
+    if (t < 540) return '아침 조회'
+    const starts = [540, 600, 660, 720, 830, 890, 950]   // 1~7교시 시작 (분)
+    for (let i = starts.length - 1; i >= 0; i--) {
+      if (t < starts[i]) continue
+      if (t < starts[i] + 50) return (i + 1) + '교시'
+      if (i === 3 && t < 830) return '점심시간'
+      if (i === 6) return '방과 후'
+      return (i + 1) + '교시 끝'
+    }
+  }
+  return { ICONS, MAX_STUDENTS, periodLabel, loadAll, validate, saveProgress, addHistory, assign, chooseRandom, randomRest, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
 })()
 if (typeof module !== 'undefined') module.exports = Draw
