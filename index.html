@@ -7,13 +7,19 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div class="screen">
-  <section id="home">
+  <section id="home" class="board">
     <div class="hud"><b>급식실 달리기<small>역할 드래프트</small></b></div>
-    <div class="temp">
-      <label for="names">명단 (한 줄에 한 명)</label>
-      <textarea id="names"></textarea>
-      <p id="count"></p>
-      <button id="go" class="bell">종 울리기</button>
+    <div class="pins">
+      <div class="note">
+        <h2>우리 반 명단 <span id="count" class="chip">0명</span></h2>
+        <p class="hint">한 줄에 한 명씩 적어요. 엑셀이나 나이스에서 이름 칸을 복사해 붙여넣어도 돼요.</p>
+        <div class="lines"><ol id="nums" aria-hidden="true"></ol><textarea id="names" spellcheck="false" aria-label="학생 명단, 한 줄에 한 명"></textarea></div>
+      </div>
+      <div class="chalk">
+        <canvas id="bellpx" width="20" height="18" aria-hidden="true"></canvas>
+        <button id="go" class="bell">종 울리기</button>
+        <p id="go-msg">종이 울리면 2-2반 문이 열리고<br>급식실까지 달리기가 시작돼요</p>
+      </div>
     </div>
   </section>
   <section id="race" hidden>

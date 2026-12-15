@@ -5,8 +5,22 @@ const names = () => $('names').value.split('\n').map((s) => s.trim()).filter(Boo
 const show = (id) => { for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id }
 
 $('names').value = SAMPLE.join('\n')
-const count = () => { const n = names().length; $('count').textContent = n + '명'; $('go').disabled = n === 0 }
-$('names').addEventListener('input', count); count()
+function count() {
+  const n = names().length, lines = $('names').value.split('\n').length
+  $('count').textContent = n + '명'
+  $('nums').innerHTML = Array.from({ length: Math.max(lines, 30) }, (_, i) => '<li>' + (i + 1) + '</li>').join('')
+  $('go').disabled = n === 0
+  $('go-msg').className = n ? '' : 'warn'
+  $('go-msg').innerHTML = n ? '종이 울리면 2-2반 문이 열리고<br>급식실까지 달리기가 시작돼요' : '명단에 이름을 한 명 이상 적어 주세요'
+}
+$('names').addEventListener('input', count)
+$('names').addEventListener('scroll', () => { $('nums').scrollTop = $('names').scrollTop })
+count()
+
+// 픽셀 학교 종
+{ const g = $('bellpx').getContext('2d'), P = { N: '#3b3f4e', Y: '#ffcf3f', W: '#fff', D: '#c9961f' }
+  ;['.........NN.........', '........NNNN........', '.......YYYYYY.......', '......YYWYYYYY......', '.....YYWYYYYYYY.....', '.....YYWYYYYYYY.....', '....YYYYYYYYYYYY....', '....YYYYYYYYYYYY....', '...YYYYYYYYYYYYYY...', '...YYYYYYYYYYYYYY...', '..YYYYYYYYYYYYYYYY..', '..DDDDDDDDDDDDDDDD..', '.........NN.........', '........NNNN........', '..W..............W..', '.W................W.', 'W..................W']
+    .forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(i, j, 1, 1) } })) }
 
 $('go').addEventListener('click', () => {
   const list = names(), runners = list.map((name, i) => ({ id: 's' + i, name }))

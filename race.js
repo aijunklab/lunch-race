@@ -167,8 +167,12 @@ const Race = (() => {
     const bubTeacher = put('뛰지 마!', 'bub', 202, 40), bubCook = put('줄 서세요~', 'bub', 39, 101)
     const bubSlip = put('으악!', 'bub'), bubLast = put('마지막 주자 도착!', 'bub big', 104, 166)
     for (const b of [bubTeacher, bubCook, bubSlip, bubLast]) b.hidden = true
-    const flash = put('', 'flash', 188, 127); flash.hidden = true
-    let leader = null, flashUntil = 0, lastFlash = -1e9, cand = null, candSince = 0
+    // 가운데 빈 마당 = 늘 켜진 전광판: 지금 선두 → 선두 교체! → 방금 도착
+    const yard = put('<small></small><b></b>', 'yard', 188, 127), yLabel = yard.children[0], yName = yard.children[1]
+    let leader = null, swapUntil = 0, lastSwap = -1e9, cand = null, candSince = 0
+    const says = Array.from({ length: 4 }, () => { const b = put('', 'bub say'); b.hidden = true; return b })
+    const SAY = { tired: ['헥헥..', '힘들어..', '다리 아파..'], surge: ['간다!', '돈가스!!', '비켜비켜!'] }
+    const pop = (el) => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop') }
 
     // 순위판
     rankEl.style.setProperty('--n', runners.length)
@@ -238,14 +242,36 @@ const Race = (() => {
       // 시계: 12:30:00부터
       const sec = Math.floor(t / 1000); clockEl.textContent = '12:' + String(30 + Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
 
-      // 선두가 바뀌면 크게 알린다 (출발 직후 4초는 제외)
       const top = ranking.find((r) => !r.done)
       if (top && top.id !== cand) { cand = top.id; candSince = t }
-      if (top && top.id !== leader && t - candSince > 800) {
-        if (leader && t > 4000 && t < end - 500 && t - lastFlash > 5000) { lastFlash = t; flash.innerHTML = '선두 교체!<small>' + esc(nameOf[top.id]) + '</small>'; flash.hidden = false; flash.classList.remove('pop'); void flash.offsetWidth; flash.classList.add('pop'); flashUntil = t + 1600; beep(SND.lead) }
-        leader = top.id
+      if (!done.length) {
+        if (top && top.id !== leader && t - candSince > 500) {
+          if (leader && t > 3000 && t - lastSwap > 2500) { lastSwap = t; swapUntil = t + 2000; yard.classList.add('swap'); pop(yard); beep(SND.lead) }
+          leader = top.id
+        }
+        if (t > swapUntil) yard.classList.remove('swap')
+        yLabel.textContent = t < swapUntil ? '선두 교체!' : '지금 선두'
+        yName.textContent = leader ? nameOf[leader] : '출발!'
+      } else {
+        yard.classList.remove('swap')
+        const lastIn = done.at(-1)
+        yLabel.textContent = done.length === runners.length ? '모두 도착' : '방금 도착'
+        const txt = done.length + '등 ' + nameOf[lastIn.id]
+        if (yName.textContent !== txt) { yName.textContent = txt; pop(yard) }
       }
-      if (t > flashUntil) flash.hidden = true
+
+      // 말풍선: 지친 아이 "헥헥..", 치고 오는 아이 "간다!" (2.2초, 동시에 4개까지)
+      let si = 0
+      for (const r of ranking) {
+        if (r.done || si >= says.length) continue
+        const run = byId[r.id], e = run.events.find((e) => (e.type === 'tired' || e.type === 'surge') && t >= e.t && t < e.t + 2200)
+        if (!e || Draw.slipping(run, t)) continue
+        const pt = Draw.pointAt(r.p), i = idx[r.id], lane = LANES[i % LANES.length], stair = pt.name === '계단' || pt.name === '교실 탈출 중'
+        const b = says[si++]; b.hidden = false; b.className = 'bub say ' + e.type
+        b.textContent = SAY[e.type][(i * 5 + Math.floor(e.t / 1000)) % 3]
+        move(b, pt.x + (stair ? lane * 1.6 : 0) + 4, pt.y + (stair ? 0 : lane) - 9)
+      }
+      for (; si < says.length; si++) says[si].hidden = true
 
       if (t - rankAt > 200) {
         rankAt = t

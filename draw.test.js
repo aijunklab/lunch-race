@@ -84,4 +84,13 @@ test('buildRaceScript: 중반 선두권 3명 중 1명 이상은 결국 늦게 �
   }
   assert.ok(hit >= 5, 'hit ' + hit)
 })
+test('buildRaceScript: 지치는 아이와 치고 오는 아이에게 말풍선 이벤트', () => {
+  const sc = D.buildRaceScript(ids(24), D.rng(5), 40000)
+  for (const r of sc) {
+    assert.ok(['starter', 'closer', 'steady'].includes(r.style))
+    if (r.style === 'starter') assert.ok(r.events.some((e) => e.type === 'tired' && e.t < r.finishAt), r.id + ' tired')
+    if (r.style === 'closer') assert.ok(r.events.some((e) => e.type === 'surge' && e.t < r.finishAt), r.id + ' surge')
+  }
+  assert.ok(sc.some((r) => r.style === 'starter') && sc.some((r) => r.style === 'closer'))
+})
 console.log(n + ' passed')

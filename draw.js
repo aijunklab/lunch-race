@@ -78,12 +78,15 @@ const Draw = (() => {
         if (slipped && p < SLIP_P && p + dp >= SLIP_P) { events.push({ u, type: 'slip', du: 1.6 }); u += 1.6; keys.push({ u, p }) }
         if (r.name === '걷기 구간' && !events.some((e) => e.type === 'walk')) events.push({ u, type: 'walk' })
         if (r.name === '손 씻는 중' && !events.some((e) => e.type === 'wash')) events.push({ u, type: 'wash' })
+        // 아이들이 왜 느려지고 빨라지는지 보이게: 후반 들어설 때 말풍선용 이벤트
+        if (p >= 0.55 && style === 'starter' && !events.some((e) => e.type === 'tired')) events.push({ u, type: 'tired' })
+        if (p >= 0.6 && style === 'closer' && !events.some((e) => e.type === 'surge')) events.push({ u, type: 'surge' })
         p = Math.min(1, p + dp); u += dp * 8 / speed
         keys.push({ u, p })
       }
       const scale = finishTimes[k] / u
       return {
-        id, finishAt: finishTimes[k],
+        id, style, finishAt: finishTimes[k],
         keys: keys.map((x) => ({ t: x.u * scale, p: x.p })),
         events: events.map((e) => ({ type: e.type, t: e.u * scale, dur: (e.du || 0) * scale }))
       }
