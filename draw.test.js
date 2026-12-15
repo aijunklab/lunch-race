@@ -144,7 +144,7 @@ test('loadAll: 깨진 값이면 기본 구조', () => {
     const st = D.loadAll(raw, '2026-12-15')
     assert.ok(Array.isArray(st.classes) && st.classes.length >= 1, raw)
     assert.ok(st.classes.every((c) => c.id && typeof c.name === 'string' && Array.isArray(c.students)))
-    assert.strictEqual(st.bundles[0].name, '1인 1역')
+    assert.strictEqual(st.bundles[1].name, '1인 1역')
     assert.ok(st.bundles.every((b) => b.id && b.items.every((it) => typeof it.name === 'string' && it.seats >= 1 && typeof it.icon === 'string')))
     assert.deepStrictEqual(st.secret, {}); assert.deepStrictEqual(st.history, []); assert.strictEqual(st.progress, null)
     assert.strictEqual(st.current.cls, 'c2', '예시 명단이 있는 2반이 처음 선택')
@@ -156,7 +156,7 @@ test('loadAll: 저장한 것은 그대로, 이상한 항목만 버림', () => {
     secret: { c1: { 가: 3, 나: 9 } }, current: { cls: 'c1', bundle: 'zz' } })
   const st = D.loadAll(raw, '2026-12-15')
   assert.deepStrictEqual(st.classes[0].students, ['가', '나'])
-  assert.deepStrictEqual(st.bundles[0].items.map((i) => [i.name, i.seats, i.icon]), [['복도', 2, 'broom'], ['창틀', 1, 'star']])
+  assert.deepStrictEqual(st.bundles[1].items.map((i) => [i.name, i.seats, i.icon]), [['복도', 2, 'broom'], ['창틀', 1, 'star']])
   assert.deepStrictEqual(st.secret, { c1: { 가: 3, 나: 3 } })
   assert.strictEqual(st.current.bundle, 'b1')
 })
@@ -206,5 +206,19 @@ test('assign: 마감된 항목에도 넣을 수 있다', () => {
   assert.deepStrictEqual(D.skipped(p), ['s1'])
   p = D.assign(p, 's1', 0)
   assert.strictEqual(p.picks.s1, 0); assert.strictEqual(D.left(p, 0), -1)
+})
+test('순서 정하기: 늘 맨 위에 있고 지워지지 않는다', () => {
+  for (const raw of [null, JSON.stringify({ bundles: [{ id: 'b9', name: '청소', items: [{ name: '복도', seats: 2, icon: 'broom' }] }] })]) {
+    const st = D.loadAll(raw, '2026-12-15')
+    assert.strictEqual(st.bundles[0].id, 'order'); assert.strictEqual(st.bundles[0].orderOnly, true)
+    assert.strictEqual(st.bundles.filter((b) => b.id === 'order').length, 1)
+  }
+  const again = D.loadAll(JSON.stringify(D.loadAll(null, '2026-12-15')), '2026-12-15')
+  assert.strictEqual(again.bundles.filter((b) => b.id === 'order').length, 1)
+})
+test('순서 정하기: 항목 없이도 통과, 명단은 필요', () => {
+  assert.ok(D.validate(['가', '나'], [], true).ok)
+  assert.ok(!D.validate([], [], true).ok)
+  assert.ok(!D.validate(['가', '가'], [], true).ok)
 })
 console.log(n + ' passed')

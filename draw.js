@@ -174,7 +174,9 @@ const Draw = (() => {
       id: str(b.id), name: str(b.name).slice(0, 30),
       items: b.items.filter((x) => isObj(x) && str(x.name)).slice(0, 24).map((x) => it(str(x.name).slice(0, 20), Math.min(60, Math.max(1, Math.round(+x.seats) || 1)), ICONS.includes(x.icon) ? x.icon : 'star'))
     })).filter((b) => b.items.length)
-    const st = { ...d, classes: classes.length ? classes : d.classes, bundles: bundles.length ? bundles : d.bundles, secret: {}, history: Array.isArray(o.history) ? o.history.filter(isObj).slice(-200) : [] }
+    // '순서 정하기'는 고를 항목 없이 경주 순서만 정하는 칸. 늘 맨 위에 하나
+    const ORDER = { id: 'order', name: '순서 정하기', items: [], orderOnly: true }
+    const st = { ...d, classes: classes.length ? classes : d.classes, bundles: [ORDER, ...(bundles.length ? bundles : d.bundles).filter((b) => b.id !== 'order')], secret: {}, history: Array.isArray(o.history) ? o.history.filter(isObj).slice(-200) : [] }
     if (isObj(o.secret)) for (const [cid, m] of Object.entries(o.secret)) if (isObj(m)) {
       const lv = {}; for (const [nm, v] of Object.entries(m)) { const n = level(v); if (n) lv[nm] = n }
       st.secret[cid] = lv
@@ -211,12 +213,12 @@ const Draw = (() => {
     const mine = st.history.filter((h) => h.cls === entry.cls && h.bundle === entry.bundle)
     if (mine.length > 10) { const drop = new Set(mine.slice(0, mine.length - 10)); st.history = st.history.filter((h) => !drop.has(h)) }
   }
-  function validate(students, items) {
+  function validate(students, items, orderOnly = false) {
     const errors = [], seen = new Set(), dup = new Set()
     for (const n of students) (seen.has(n) ? dup : seen).add(n)
     if (!students.length) errors.push('명단에 이름을 한 명 이상 넣어 주세요')
     if (dup.size) errors.push('같은 이름이 있어요: ' + [...dup].join(', ') + ' (뒤에 A, B를 붙여 구분해 주세요)')
-    if (!items.length) errors.push('고를 항목을 하나 이상 넣어 주세요')
+    if (!orderOnly && !items.length) errors.push('고를 항목을 하나 이상 넣어 주세요')
     if (items.some((x) => !str(x.name))) errors.push('이름이 빈 항목이 있어요')
     if (items.some((x) => !(x.seats >= 1))) errors.push('자리가 0인 항목이 있어요')
     return { ok: !errors.length, errors, seats: items.reduce((s, x) => s + (x.seats > 0 ? x.seats : 0), 0), count: students.length }

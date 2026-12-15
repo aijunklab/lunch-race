@@ -26,11 +26,13 @@ function renderHome() {
     : '<span class="empty">명단 붙여넣기로 이름을 넣어 주세요</span>'
   $('bundles').innerHTML = store.bundles.map((x, i) => {
     const nm = x.items.map((it) => it.name), more = nm.length > 5 ? ' 외 ' + (nm.length - 5) + '개' : '', on = x.id === b.id
+    if (x.orderOnly) return '<tr data-id="order" class="' + (on ? 'on' : '') + '"><td>' + (i + 1) + '</td><td><b>' + esc(x.name) + '</b><em>고르기 없이 줄 선 순서만 정해요</em></td><td class="n">순서만</td></tr>'
     return '<tr data-id="' + esc(x.id) + '" class="' + (on ? 'on' : '') + '"><td>' + (i + 1) + '</td><td><b>' + esc(x.name) + (on ? '<button class="edit" data-edit>고치기</button>' : '') + '</b><em>' + esc(nm.slice(0, 5).join(' ')) + more + '</em></td><td class="n">' + x.items.length + '개<br>' + seatsOf(x) + '자리</td></tr>'
   }).join('')
-  const v = Draw.validate(here, b.items), fit = $('fit'), n = here.length, seats = v.seats
-  fit.className = 'ok' + (seats === n ? '' : ' bad')
-  fit.innerHTML = '<i>' + seats + (seats === n ? ' = ' : ' ≠ ') + n + '</i>' + (seats === n ? '자리 수와 학생 수가 맞아요' : seats < n ? '자리가 모자라면 뒤 순서 ' + (n - seats) + '명은 자유 배정이에요' : '남는 자리 ' + (seats - n) + '개는 비워 둬요')
+  const v = Draw.validate(here, b.items, b.orderOnly), fit = $('fit'), n = here.length, seats = v.seats
+  fit.className = 'ok' + (seats === n || b.orderOnly ? '' : ' bad')
+  if (b.orderOnly) fit.innerHTML = '<i>' + n + '명</i>줄 선 순서가 그대로 결과예요'
+  else fit.innerHTML = '<i>' + seats + (seats === n ? ' = ' : ' ≠ ') + n + '</i>' + (seats === n ? '자리 수와 학생 수가 맞아요' : seats < n ? '자리가 모자라면 뒤 순서 ' + (n - seats) + '명은 자유 배정이에요' : '남는 자리 ' + (seats - n) + '개는 비워 둬요')
   $('today').textContent = c.name + ' ' + b.name
   $('go').disabled = !v.ok
   $('go-msg').className = v.ok ? '' : 'warn'
@@ -167,7 +169,7 @@ $('go').addEventListener('click', () => {
   const list = present(), lv = store.secret[cur().id] || {}, ids = list.map((_, i) => 's' + i), b = bundle()
   const seed = (Math.random() * 2 ** 32) >>> 0
   const order = Draw.drawOrder(ids, Object.fromEntries(ids.map((id, i) => [id, lv[list[i]] || 0])), Draw.rng(seed))
-  const p = { phase: 'race', cls: cur().id, bundle: b.id, title: cur().name, bname: b.name, names: list, absent: absentOf().filter((n) => cur().students.includes(n)), seed, order, pick: Draw.newPick(order, b.items) }
+  const p = { phase: 'race', cls: cur().id, bundle: b.id, title: cur().name, bname: b.name, names: list, absent: absentOf().filter((n) => cur().students.includes(n)), seed, order, pick: b.orderOnly ? null : Draw.newPick(order, b.items) }
   saveP(p); startRace(p)
 })
 function startRace(p) {
@@ -176,7 +178,7 @@ function startRace(p) {
   Race.start({
     canvas: $('c'), labels: $('labels'), rankEl: $('rank'), footEl: $('foot'), clockEl: $('clock'), runners, script: Draw.buildRaceScript(p.order, Draw.rng(p.seed + 1)),
     startAt: +(window.TEST_T || new URLSearchParams(location.search).get('t') || 0),   // 시험용: ?t=20000 이면 20초 지점부터
-    onEnd: () => { p.phase = 'pick'; saveP(p); startPick(p) }
+    onEnd: () => { if (!p.pick) return finish(p, { order: p.order, items: [], picks: {} }); p.phase = 'pick'; saveP(p); startPick(p) }
   })
 }
 function startPick(p) {
@@ -184,20 +186,21 @@ function startPick(p) {
   Pick.start({
     state: p.pick, names: Object.fromEntries(p.names.map((n, i) => ['s' + i, n])), title: p.title, bundle: p.bname,
     onChange: (st) => { p.pick = st; saveP(p) },
-    onDone: (st) => {
-      const e = { id: uid('h'), date: today(), cls: p.cls, bundle: p.bundle, title: p.title, bname: p.bname, names: p.names, absent: p.absent, order: st.order, items: st.items, picks: st.picks }
-      Draw.addHistory(store, e); Draw.saveProgress(store, null); save(); showResult(e)
-    }
+    onDone: (st) => finish(p, st)
   })
+}
+function finish(p, st) {
+  const e = { id: uid('h'), date: today(), cls: p.cls, bundle: p.bundle, title: p.title, bname: p.bname, names: p.names, absent: p.absent, order: st.order, items: st.items, picks: st.picks }
+  Draw.addHistory(store, e); Draw.saveProgress(store, null); save(); showResult(e)
 }
 $('mute').addEventListener('click', () => { Race.setMuted(!Race.isMuted()); $('mute').textContent = Race.isMuted() ? '소리 끔' : '소리 켬' })
 
 // ─ 결과: 줄 순서(식권) / 항목별, 자유 배정·결석 학생은 선생님이 눌러서 넣는다 ─
 let R = null, view = 'order', sel = null
 const nameOf = (id) => (id[0] === 's' ? R.names : R.absent)[+id.slice(1)]
-const pendingIds = () => [...R.order, ...R.absent.map((_, i) => 'a' + i)].filter((id) => R.picks[id] == null)
+const pendingIds = () => !R.items.length ? [] : [...R.order, ...R.absent.map((_, i) => 'a' + i)].filter((id) => R.picks[id] == null)
 const chip = (id, extra = '') => '<button class="chip' + (sel === id ? ' sel' : '') + '" data-id="' + id + '">' + esc(nameOf(id)) + extra + '</button>'
-function showResult(e) { R = e; sel = null; view = 'order'; show('result'); renderResult() }
+function showResult(e) { R = e; sel = null; view = 'order'; $('v-item').hidden = $('v-order').hidden = !e.items.length; show('result'); renderResult() }
 function renderResult() {
   const pend = pendingIds(), n = R.order.length
   $('res-title').textContent = view === 'order' ? '오늘의 급식 줄' : '항목별 결과'
@@ -211,7 +214,7 @@ function renderResult() {
     el.style.setProperty('--h', 'calc(' + (space / rows) + ' * var(--u))')
     el.innerHTML = R.order.map((id, k) => {
       const p = R.picks[id]
-      return '<li class="' + (k < 3 ? 'top' : '') + '"><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b><em class="' + (p == null ? 'free' : '') + '">' + (p == null ? '<button class="chip" data-id="' + id + '">자유 배정</button>' : esc(R.items[p].name)) + '</em></li>'
+      return '<li class="' + (k < 3 ? 'top' : '') + '"><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (!R.items.length ? '' : '<em class="' + (p == null ? 'free' : '') + '">' + (p == null ? '<button class="chip" data-id="' + id + '">자유 배정</button>' : esc(R.items[p].name)) + '</em>') + '</li>'
     }).join('')
   } else {
     const m = R.items.length, cols = m <= 3 ? m : m <= 8 ? 4 : 6, rows = Math.ceil(m / cols), el = $('byitem')
@@ -240,6 +243,10 @@ $('print-btn').addEventListener('click', () => print())
 $('home-btn').addEventListener('click', () => { show('home'); renderHome() })
 // 인쇄용 A4: 줄 순서 표 + 항목별 표 (가산점은 결과 데이터에 아예 없다)
 function renderPrint() {
+  if (!R.items.length) {
+    $('print').innerHTML = '<h1>' + esc(R.title + ' ' + R.bname) + '</h1><p>' + esc(R.date) + ' 급식실 달리기 결과</p><table><tr><th>순서</th><th>이름</th></tr>' + R.order.map((id, k) => '<tr><td>' + (k + 1) + '</td><td>' + esc(nameOf(id)) + '</td></tr>').join('') + '</table>' + (R.absent.length ? '<p>결석: ' + R.absent.map(esc).join(', ') + '</p>' : '')
+    return
+  }
   const row = (id, k) => '<tr><td>' + (k + 1) + '</td><td>' + esc(nameOf(id)) + '</td><td>' + (R.picks[id] == null ? '' : esc(R.items[R.picks[id]].name)) + '</td></tr>'
   const ab = R.absent.map((_, i) => 'a' + i)
   $('print').innerHTML = '<h1>' + esc(R.title + ' ' + R.bname) + '</h1><p>' + esc(R.date) + ' 급식실 달리기 결과</p>' +
@@ -249,7 +256,7 @@ function renderPrint() {
 
 // ─ 지난 결과 ─
 $('hist-btn').addEventListener('click', () => {
-  const mine = store.history.filter((x) => x.cls === cur().id && Array.isArray(x.order) && Array.isArray(x.items) && x.picks).reverse()
+  const mine = store.history.filter((x) => x.cls === cur().id && Array.isArray(x.order) && Array.isArray(x.items) && x.picks && Array.isArray(x.names)).reverse()
   $('hist-title').textContent = cur().name + ' 지난 결과'
   $('hist-list').innerHTML = mine.length ? mine.map((x) => '<li><button type="button" data-h="' + esc(x.id) + '"><b>' + esc(x.date.slice(5).replace('-', '월 ')) + '일</b> ' + esc(x.bname) + '<span>' + x.order.length + '명</span></button></li>').join('') : '<li class="empty">아직 기록이 없어요. 종을 울리고 끝까지 고르면 여기에 남아요.</li>'
   $('hist').showModal()
