@@ -139,4 +139,41 @@ test('pick: 모두 고르면 끝', () => {
   assert.strictEqual(D.current(st), null); assert.deepStrictEqual(D.skipped(st), [])
 })
 test('esc: HTML 특수문자', () => { assert.strictEqual(D.esc('<b>&"\''), '&lt;b&gt;&amp;&quot;&#39;') })
+test('loadAll: 깨진 값이면 기본 구조', () => {
+  for (const raw of [null, 'garbage', '{"classes":5,"bundles":"x","secret":[],"absent":7}', '[]']) {
+    const st = D.loadAll(raw, '2026-12-15')
+    assert.ok(Array.isArray(st.classes) && st.classes.length >= 1, raw)
+    assert.ok(st.classes.every((c) => c.id && typeof c.name === 'string' && Array.isArray(c.students)))
+    assert.strictEqual(st.bundles[0].name, '1인 1역')
+    assert.ok(st.bundles.every((b) => b.id && b.items.every((it) => typeof it.name === 'string' && it.seats >= 1 && typeof it.icon === 'string')))
+    assert.deepStrictEqual(st.secret, {}); assert.deepStrictEqual(st.history, []); assert.strictEqual(st.progress, null)
+    assert.strictEqual(st.current.cls, 'c2', '예시 명단이 있는 2반이 처음 선택')
+    assert.ok(st.bundles.some((b) => b.id === st.current.bundle))
+  }
+})
+test('loadAll: 저장한 것은 그대로, 이상한 항목만 버림', () => {
+  const raw = JSON.stringify({ classes: [{ id: 'c1', name: '3반', students: ['가', 5, ' 나 ', ''] }], bundles: [{ id: 'b1', name: '청소', items: [{ name: '복도', seats: 2, icon: 'broom' }, { name: 7, seats: 1 }, { name: '창틀', seats: -3, icon: 'x' }] }],
+    secret: { c1: { 가: 3, 나: 9 } }, current: { cls: 'c1', bundle: 'zz' } })
+  const st = D.loadAll(raw, '2026-12-15')
+  assert.deepStrictEqual(st.classes[0].students, ['가', '나'])
+  assert.deepStrictEqual(st.bundles[0].items.map((i) => [i.name, i.seats, i.icon]), [['복도', 2, 'broom'], ['창틀', 1, 'star']])
+  assert.deepStrictEqual(st.secret, { c1: { 가: 3, 나: 3 } })
+  assert.strictEqual(st.current.bundle, 'b1')
+})
+test('loadAll: 결석은 그날만', () => {
+  const mk = (date) => JSON.stringify({ classes: [{ id: 'c1', name: '1반', students: ['가'] }], absent: { date, byClass: { c1: ['가'] } } })
+  assert.deepStrictEqual(D.loadAll(mk('2026-12-15'), '2026-12-15').absent.byClass, { c1: ['가'] })
+  assert.deepStrictEqual(D.loadAll(mk('2026-12-14'), '2026-12-15').absent, { date: '2026-12-15', byClass: {} })
+})
+test('validate: 오류를 하나씩 잡는다', () => {
+  const it = (name, seats) => ({ name, seats, icon: 'star' })
+  assert.ok(D.validate(['가', '나'], [it('a', 2)]).ok)
+  assert.strictEqual(D.validate(['가', '나'], [it('a', 1)]).seats, 1)
+  const errs = (s, i) => D.validate(s, i).errors.join(' ')
+  assert.match(errs([], [it('a', 1)]), /명단/)
+  assert.match(errs(['가', '가'], [it('a', 2)]), /같은 이름.*가/)
+  assert.match(errs(['가'], [it(' ', 1)]), /이름이 빈/)
+  assert.match(errs(['가'], [it('a', 0)]), /자리/)
+  assert.match(errs(['가'], []), /항목/)
+})
 console.log(n + ' passed')

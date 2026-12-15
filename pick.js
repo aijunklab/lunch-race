@@ -12,7 +12,17 @@ const Pick = (() => {
     pc: ['NNNNNNNNNN', 'NBBBBBBBBN', 'NBWBBBBBBN', 'NBBBBBBBBN', 'NNNNNNNNNN', '....NN....', '..NNNNNN..'],
     mail: ['WWWWWWWWWW', 'WNWWWWWWNW', 'WWNWWWWNWW', 'WWWNWWNWWW', 'WWWWNNWWWW', 'WWWWWWWWWW'],
     shoe: ['NNNNNNNNNN', 'NRRNBBNRRN', 'NNNNNNNNNN', 'NBBNRRNBBN', 'NNNNNNNNNN'],
-    bell: ['....YY....', '...YYYY...', '..YYYYYY..', '..YYYYYY..', '.YYYYYYYY.', '.YYYYYYYY.', '....NN....']
+    bell: ['....YY....', '...YYYY...', '..YYYYYY..', '..YYYYYY..', '.YYYYYYYY.', '.YYYYYYYY.', '....NN....'],
+    star: ['....YY....', '...YYYY...', 'YYYYYYYYYY', '.YYYWYYYY.', '..YYYYYY..', '..YYYYYY..', '.YYY..YYY.', '.YY....YY.'],
+    mic: ['...NNNN...', '..NWNNNN..', '..NNNNNN..', '..NNNNNN..', '...NNNN...', '.N..NN..N.', '..N.NN.N..', '...NNNN...', '....NN....', '..NNNNNN..'],
+    map: ['YYYGGGBBBB', 'YYYGGGBBBB', 'YRYGGGBBBB', 'YYYGRGBBBB', 'YYYGGGBWBB', 'YYYGGGBBBB', 'YYYGGGBBBB'],
+    flag: ['NRRRRRR...', 'NRRRRRRRR.', 'NRWWRRRRR.', 'NRRRRRRRR.', 'NRRRRR....', 'N.........', 'N.........', 'N.........', 'NN........'],
+    ball: ['...NNNN...', '..NWWWWN..', '.NWWNNWWN.', 'NWWNNNNWWN', 'NWWNNNNWWN', 'NWWWNNWWWN', '.NWWWWWWN.', '..NWWWWN..', '...NNNN...'],
+    trophy: ['YYYYYYYYYY', 'Y.YYWYYY.Y', 'Y.YYWYYY.Y', '.YYYYYYYY.', '..YYYYYY..', '....YY....', '....YY....', '...YYYY...', '..NNNNNN..'],
+    pen: ['.......NN.', '......NBBN', '.....NBBN.', '....NBBN..', '...NBBN...', '..NBBN....', '.YYBN.....', '.YYN......', 'N.........'],
+    note: ['...NNNNNNN', '...NNNNNNN', '...N.....N', '...N.....N', '...N.....N', '.NNN...NNN', 'NNNN..NNNN', 'NNNN..NNNN', '.NN....NN.'],
+    heart: ['.RRR..RRR.', 'RWWRRRRRRR', 'RWRRRRRRRR', 'RRRRRRRRRR', '.RRRRRRRR.', '..RRRRRR..', '...RRRR...', '....RR....'],
+    clock: ['...NNNN...', '..NWWWWN..', '.NWWWNWWN.', 'NWWWWNWWWN', 'NWWWWNWWWN', 'NWWWWNNNWN', 'NWWWWWWWWN', '.NWWWWWWN.', '..NWWWWN..', '...NNNN...']
   }
   const PAL = { G: '#2f5a45', W: '#ffffff', N: '#3b3f4e', Y: '#ffcf3f', B: '#3d7bff', R: '#d63b3b' }
   function icon(cv, rows) {
@@ -94,5 +104,5 @@ const Pick = (() => {
     $('pk-done').onclick = () => onDone && onDone(st)
     render()
   }
-  return { start }
+  return { start, SPR, icon }
 })()

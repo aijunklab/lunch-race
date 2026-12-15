@@ -144,6 +144,54 @@ const Draw = (() => {
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-  return { rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
+  // ─ 저장: localStorage 키 하나(roleDraft.v1). 신뢰 경계라 하나하나 검사하고 깨진 것은 버린다 ─
+  const ICONS = ['board', 'bin', 'milk', 'book', 'window', 'plant', 'broom', 'bulb', 'pc', 'mail', 'shoe', 'bell', 'star', 'mic', 'map', 'flag', 'ball', 'trophy', 'pen', 'note', 'heart', 'clock']
+  const SAMPLE = '김하늘 박서준 이도윤 최유나 정민재 강서아 윤지호 장하린 임도현 한예린 오시우 서지안 신유찬 권나은 황준서 안채원 송하준 류소율 전우진 홍다인 고은호 문서윤 양태민 배수아'.split(' ')
+  const it = (name, seats, icon) => ({ name, seats, icon })
+  const defaults = () => ({
+    classes: [{ id: 'c1', name: '1반', students: [] }, { id: 'c2', name: '2반', students: SAMPLE.slice() }, { id: 'c3', name: '3반', students: [] }],
+    bundles: [
+      { id: 'b1', name: '1인 1역', items: [it('칠판 지우기', 1, 'board'), it('분리수거', 2, 'bin'), it('우유 당번', 2, 'milk'), it('출석부 담당', 1, 'book'), it('창문 열기', 3, 'window'), it('화분 물 주기', 1, 'plant'), it('교실 쓸기', 6, 'broom'), it('전등 끄기', 1, 'bulb'), it('컴퓨터 켜기', 1, 'pc'), it('알림장 쓰기', 2, 'mail'), it('신발장 정리', 3, 'shoe'), it('종 치기', 1, 'bell')] },
+      { id: 'b2', name: '사회 발표 주제', items: [it('지역 축제', 3, 'flag'), it('전통 시장', 3, 'heart'), it('우리 동네 지도', 3, 'map'), it('옛날 놀이', 3, 'ball'), it('마을 지명 유래', 3, 'book'), it('문화재', 3, 'star'), it('특산물', 3, 'plant'), it('공공 기관', 3, 'mic')] },
+      { id: 'b3', name: '청소 구역', items: [it('교실 앞', 6, 'board'), it('교실 뒤', 6, 'broom'), it('복도', 4, 'shoe'), it('계단', 4, 'clock'), it('창틀', 2, 'window'), it('신발장', 2, 'shoe')] },
+      { id: 'b4', name: '체육대회 종목', items: [it('줄다리기', 6, 'flag'), it('계주', 4, 'trophy'), it('피구', 4, 'ball'), it('2인 3각', 2, 'heart'), it('공 굴리기', 2, 'ball'), it('응원', 2, 'mic')] }],
+    secret: {}, absent: { date: '', byClass: {} }, current: { cls: 'c2', bundle: 'b1' }, history: [], progress: null })
+  const str = (v) => (typeof v === 'string' ? v.trim() : '')
+  const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v)
+  const names = (a) => (Array.isArray(a) ? a.map(str).filter(Boolean).slice(0, 80) : [])
+  function loadAll(raw, today) {
+    const d = defaults()
+    let o; try { o = JSON.parse(raw) } catch (e) { o = null }
+    if (!isObj(o)) o = {}
+    const classes = (Array.isArray(o.classes) ? o.classes : []).filter((c) => isObj(c) && str(c.id) && str(c.name)).map((c) => ({ id: str(c.id), name: str(c.name).slice(0, 20), students: names(c.students) }))
+    const bundles = (Array.isArray(o.bundles) ? o.bundles : []).filter((b) => isObj(b) && str(b.id) && str(b.name) && Array.isArray(b.items)).map((b) => ({
+      id: str(b.id), name: str(b.name).slice(0, 30),
+      items: b.items.filter((x) => isObj(x) && str(x.name)).slice(0, 24).map((x) => it(str(x.name).slice(0, 20), Math.min(60, Math.max(1, Math.round(+x.seats) || 1)), ICONS.includes(x.icon) ? x.icon : 'star'))
+    })).filter((b) => b.items.length)
+    const st = { ...d, classes: classes.length ? classes : d.classes, bundles: bundles.length ? bundles : d.bundles, secret: {}, history: Array.isArray(o.history) ? o.history.filter(isObj).slice(-200) : [] }
+    if (isObj(o.secret)) for (const [cid, m] of Object.entries(o.secret)) if (isObj(m)) {
+      const lv = {}; for (const [nm, v] of Object.entries(m)) { const n = level(v); if (n) lv[nm] = n }
+      st.secret[cid] = lv
+    }
+    st.absent = { date: today, byClass: {} }
+    if (isObj(o.absent) && o.absent.date === today && isObj(o.absent.byClass)) for (const [cid, a] of Object.entries(o.absent.byClass)) st.absent.byClass[cid] = names(a)
+    const cur = isObj(o.current) ? o.current : {}
+    const pickId = (list, ...ids) => ids.find((id) => list.some((x) => x.id === id)) || list[0].id
+    st.current = { cls: pickId(st.classes, cur.cls, d.current.cls), bundle: pickId(st.bundles, cur.bundle, d.current.bundle) }
+    st.progress = isObj(o.progress) ? o.progress : null
+    return st
+  }
+  function validate(students, items) {
+    const errors = [], seen = new Set(), dup = new Set()
+    for (const n of students) (seen.has(n) ? dup : seen).add(n)
+    if (!students.length) errors.push('명단에 이름을 한 명 이상 넣어 주세요')
+    if (dup.size) errors.push('같은 이름이 있어요: ' + [...dup].join(', ') + ' (뒤에 A, B를 붙여 구분해 주세요)')
+    if (!items.length) errors.push('고를 항목을 하나 이상 넣어 주세요')
+    if (items.some((x) => !str(x.name))) errors.push('이름이 빈 항목이 있어요')
+    if (items.some((x) => !(x.seats >= 1))) errors.push('자리가 0인 항목이 있어요')
+    return { ok: !errors.length, errors, seats: items.reduce((s, x) => s + (x.seats > 0 ? x.seats : 0), 0), count: students.length }
+  }
+
+  return { ICONS, loadAll, validate, rng, drawOrder, ROUTE, pointAt, buildRaceScript, progressAt, rankAt, slipping, newPick, choose, undo, left, current, skipped, esc }
 })()
 if (typeof module !== 'undefined') module.exports = Draw

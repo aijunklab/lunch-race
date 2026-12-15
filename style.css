@@ -58,7 +58,7 @@ section[hidden]{display:none}
 #home .names{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:0 10px;font-size:14.5px;font-weight:600;border-top:2px solid #121318;padding-top:6px;
   background:repeating-linear-gradient(#0000 0 calc(100%/12 - 1px),#9fc3e6 calc(100%/12 - 1px) calc(100%/12))}
 #home .names span{display:flex;align-items:center;gap:6px}
-#home .names span i{font-style:normal;font-family:'DotGothic16';color:#8d8e99;font-size:12px;width:16px}
+#home .names span i,#home .names button i{font-style:normal;font-family:'DotGothic16';color:#8d8e99;font-size:12px;width:16px}
 #home .paper .act{margin-top:10px;font:700 14px Pretendard;color:#3f4250;text-align:center;border:2px dashed #b6b9c4;padding:7px}
 
 /* 식단표 = 오늘 고를 것 */
@@ -204,3 +204,43 @@ section[hidden]{display:none}
 .tickets li b{flex:none}
 #result{background:#b98a55;background-image:radial-gradient(#a87a48 1px,#0000 1.5px),radial-gradient(#c99a63 1px,#0000 1.5px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px}
 #pick .dish .in{width:100%;box-sizing:border-box}
+
+/* 첫 화면: 결석 토글, 묶음 고치기 버튼 */
+#home .names button{display:flex;align-items:center;gap:6px;font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-height:0}
+#home .names button:hover{color:#3d7bff}
+#home .names button.off{color:#b6b9c4;text-decoration:line-through}
+#home .names button.off::after{content:"결석";font:700 11px Pretendard;color:#c0392b;text-decoration:none;margin-left:2px}
+#home .menu .add{opacity:1;cursor:pointer}
+#home .menu .add:hover{border-color:#121318;color:#121318}
+#home .menu td b{display:flex;align-items:center;gap:8px}
+#home .menu .edit{font:700 12px Pretendard;padding:2px 8px;border:2px solid #121318;background:#fff;color:#121318;cursor:pointer}
+#home .menu table{display:block;overflow:auto;flex:none;max-height:390px}
+#home .menu tbody{display:table;width:100%;border-collapse:collapse}
+#go-msg.warn{color:#ffb3a6;font-weight:700}
+/* 대화상자 공통 */
+.paste .fld{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.paste .fld input{flex:1;font:700 17px Pretendard;border:2px solid #121318;padding:6px 10px;outline:0}
+.paste .fld input:focus-visible,.paste .items input:focus-visible{border-color:#ffcf3f;box-shadow:0 0 0 2px #121318}
+.paste button.del{margin-right:auto;color:#c0392b;border-color:#c0392b}
+.paste.wide{width:min(720px,94vw)}
+.paste .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto}
+.paste .items li{display:flex;align-items:center;gap:8px}
+.paste .items .ic{width:46px;height:40px;padding:2px;border:2px solid #121318;background:#fff6d6}
+.paste .items .ic canvas,.paste .icons canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.paste .items .iname{flex:1;font:700 16px Pretendard;border:2px solid #121318;padding:6px 10px;outline:0;min-width:0}
+.paste .items .seat{display:flex;align-items:center;gap:3px;font-weight:700;font-size:14px}
+.paste .items .seat button{padding:4px 9px}
+.paste .items .seat input{width:44px;font:800 16px Pretendard;text-align:center;border:2px solid #121318;padding:5px 0;outline:0;-moz-appearance:textfield}
+.paste .items .seat input::-webkit-inner-spin-button{display:none}
+.paste .items .x{font-size:13px;padding:6px 10px;color:#5d6070;border-color:#b6b9c4}
+.paste .more{border:2px dashed #b6b9c4;background:none;color:#3f4250}
+.paste form{position:relative}
+.paste .icons{position:absolute;z-index:3;display:grid;grid-template-columns:repeat(6,46px);gap:4px;padding:8px;background:#121318;box-shadow:3px 4px 0 #0005}
+.paste .icons button{width:46px;height:40px;padding:3px;background:#fff6d6;border:0}
+.paste .icons button:hover{outline:3px solid #ffcf3f}
+.paste .err{color:#c0392b;font-weight:800;min-height:1em}
+.paste .secret{list-style:none;margin:0;padding:0;max-height:380px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.paste .secret li{display:flex;align-items:center;gap:4px;font-weight:700}
+.paste .secret li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paste .secret button{padding:3px 0;width:34px;font-size:13px}
+.paste .secret button.on{background:#121318;color:#ffcf3f}
