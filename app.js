@@ -241,17 +241,21 @@ $('v-order').addEventListener('click', () => { view = 'order'; sel = null; rende
 $('v-item').addEventListener('click', () => { view = 'item'; renderResult() })
 $('print-btn').addEventListener('click', () => print())
 $('home-btn').addEventListener('click', () => { show('home'); renderHome() })
-// 인쇄용 A4: 줄 순서 표 + 항목별 표 (가산점은 결과 데이터에 아예 없다)
+// 인쇄용 A4: 식권 모양 줄 순서 + 항목별 카드 (가산점은 결과 데이터에 아예 없다)
 function renderPrint() {
-  if (!R.items.length) {
-    $('print').innerHTML = '<h1>' + esc(R.title + ' ' + R.bname) + '</h1><p>' + esc(R.date) + ' 급식실 달리기 결과</p><table><tr><th>순서</th><th>이름</th></tr>' + R.order.map((id, k) => '<tr><td>' + (k + 1) + '</td><td>' + esc(nameOf(id)) + '</td></tr>').join('') + '</table>' + (R.absent.length ? '<p>결석: ' + R.absent.map(esc).join(', ') + '</p>' : '')
-    return
-  }
-  const row = (id, k) => '<tr><td>' + (k + 1) + '</td><td>' + esc(nameOf(id)) + '</td><td>' + (R.picks[id] == null ? '' : esc(R.items[R.picks[id]].name)) + '</td></tr>'
-  const ab = R.absent.map((_, i) => 'a' + i)
-  $('print').innerHTML = '<h1>' + esc(R.title + ' ' + R.bname) + '</h1><p>' + esc(R.date) + ' 급식실 달리기 결과</p>' +
-    '<h2>줄 순서</h2><table><tr><th>순서</th><th>이름</th><th>' + esc(R.bname) + '</th></tr>' + R.order.map(row).join('') + ab.map((id) => '<tr><td>결석</td><td>' + esc(nameOf(id)) + '</td><td>' + (R.picks[id] == null ? '' : esc(R.items[R.picks[id]].name)) + '</td></tr>').join('') + '</table>' +
-    '<h2>항목별</h2><table><tr><th>항목</th><th>자리</th><th>학생</th></tr>' + R.items.map((it, i) => '<tr><td>' + esc(it.name) + '</td><td>' + it.seats + '</td><td>' + [...R.order, ...ab].filter((id) => R.picks[id] === i).map((id) => esc(nameOf(id))).join(', ') + '</td></tr>').join('') + '</table>'
+  const ab = R.absent.map((_, i) => 'a' + i), has = R.items.length > 0, n = R.order.length
+  const role = (id) => (R.picks[id] == null ? '<em class="blank"></em>' : '<em>' + esc(R.items[R.picks[id]].name) + '</em>')
+  const cols = has ? 2 : n > 30 ? 3 : 2, rows = Math.ceil(n / cols)
+  const [y, m, d] = R.date.split('-')
+  let h = '<header><div><small>급식실 달리기</small><h1>' + esc(R.title + ' ' + R.bname) + '</h1></div><p>' + y + '. ' + +m + '. ' + +d + '.<br><span>' + n + '명' + (ab.length ? ', 결석 ' + ab.length + '명' : '') + '</span></p></header>'
+  h += '<h2>급식 줄 순서</h2><ol class="pv-order' + (has ? '' : ' only') + '" style="--rows:' + rows + ';--cols:' + cols + '">' + R.order.map((id, k) => '<li><span>' + (k + 1) + '</span><b>' + esc(nameOf(id)) + '</b>' + (has ? role(id) : '') + '</li>').join('') + '</ol>'
+  if (ab.length) h += '<p class="pv-absent"><b>결석</b>' + ab.map((id) => esc(nameOf(id)) + (has && R.picks[id] != null ? ' (' + esc(R.items[R.picks[id]].name) + ')' : '')).join(', ') + '</p>'
+  if (has) h += '<h2>' + esc(R.bname) + ' 항목별</h2><div class="pv-items">' + R.items.map((it, i) => {
+    const who = [...R.order, ...ab].filter((id) => R.picks[id] === i)
+    return '<div class="pv-card"><h3><canvas data-icon="' + it.icon + '"></canvas>' + esc(it.name) + '<small>' + who.length + '/' + it.seats + '</small></h3><p>' + (who.map((id) => esc(nameOf(id))).join(', ') || '&nbsp;') + '</p></div>'
+  }).join('') + '</div>'
+  $('print').innerHTML = h
+  for (const c of $('print').querySelectorAll('canvas[data-icon]')) Pick.icon(c, Pick.SPR[c.dataset.icon] || Pick.SPR.star)
 }
 
 // ─ 지난 결과 ─

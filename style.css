@@ -275,20 +275,48 @@ section[hidden]{display:none}
 .byitem .who{display:flex;flex-wrap:wrap;gap:calc(4*var(--u));align-content:flex-start;overflow:auto}
 .pending{display:flex;flex-wrap:wrap;align-items:center;gap:calc(6*var(--u));background:#121318;padding:calc(10*var(--u)) calc(14*var(--u));color:#fff;cursor:default}
 .pending b{font-size:calc(15*var(--u));margin-right:calc(8*var(--u));color:#ffcf3f}
-.print{display:none}
-@media print{
-  @page{size:A4;margin:14mm}
-  body{background:#fff!important}
-  .screen,dialog{display:none!important}
-  .print{display:block;color:#000;font:12pt Pretendard,sans-serif}
-  .print h1{font-size:18pt;margin:0 0 2mm}.print p{margin:0 0 6mm;color:#444}
-  .print h2{font-size:13pt;margin:6mm 0 2mm}
-  .print table{width:100%;border-collapse:collapse}
-  .print th,.print td{border:1px solid #000;padding:1.5mm 3mm;text-align:left}
-  .print th{background:#eee}
-  .print tr{break-inside:avoid}
-}
 #result [hidden]{display:none!important}
 .byitem .card{color:#121318}
 .pending .chip.sel{background:#ffcf3f;color:#121318;border-color:#ffcf3f}
 #pick .line li{max-height:30px}
+
+/* 인쇄: A4 한 장. 흑백 프린터에서도 읽히게 검정 선 위주, 노랑은 포인트만 */
+.print{display:none;color:#121318;font-family:Pretendard,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.print header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #121318;padding-bottom:3mm;margin-bottom:5mm}
+.print header small{display:inline-block;font-family:'DotGothic16';font-size:10pt;background:#ffcf3f;padding:.5mm 2mm;margin-bottom:1.5mm}
+.print h1{margin:0;font-family:'Black Han Sans';font-weight:400;font-size:24pt;line-height:1.1}
+.print header p{margin:0;text-align:right;font-family:'DotGothic16';font-size:12pt;line-height:1.5}
+.print header p span{font-family:Pretendard;font-size:10pt;color:#5d6070}
+.print h2{margin:0 0 2.5mm;font-family:'Black Han Sans';font-weight:400;font-size:13pt;display:flex;align-items:center;gap:3mm}
+.print h2::after{content:"";flex:1;border-top:1px dashed #8d8e99}
+.pv-order{list-style:none;margin:0 0 4mm;padding:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;gap:1.6mm 5mm}
+.pv-order li{display:flex;align-items:stretch;border:1.2px solid #121318;height:7.6mm;break-inside:avoid}
+
+.pv-order span{width:9mm;display:grid;place-items:center;background:#121318;color:#fff;font-family:'DotGothic16';font-size:11pt;border-right:1.5px dashed #fff;flex:none}
+.pv-order li:nth-child(-n+3) span{background:#ffcf3f;color:#121318}
+.pv-order b{display:flex;align-items:center;padding:0 3mm;font-size:11.5pt;font-weight:800;white-space:nowrap}
+
+.pv-order em{margin-left:auto;display:flex;align-items:center;padding:0 3mm;font-style:normal;font-size:10pt;font-weight:700;color:#2f5a45;white-space:nowrap;overflow:hidden}
+.pv-order em.blank{width:22mm;margin:0 3mm 1.6mm auto;padding:0;border-bottom:1px solid #8d8e99}
+.pv-absent{margin:0 0 5mm;font-size:10pt}
+.pv-absent b{display:inline-block;border:1.2px solid #c0392b;color:#c0392b;padding:0 1.5mm;margin-right:2mm;font-size:9pt}
+.pv-items{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm}
+.pv-items .pv-card{border:1.2px solid #121318;padding:2mm 2.5mm;break-inside:avoid}
+.pv-items h3{margin:0 0 1.2mm;display:flex;align-items:center;gap:2mm;font-size:11pt;font-weight:900}
+.pv-items h3 canvas{width:7mm;height:6mm;image-rendering:pixelated;flex:none}
+.pv-items h3 small{margin-left:auto;font-family:'DotGothic16';font-weight:400;font-size:9pt;color:#5d6070}
+.pv-items p{margin:0;font-size:10pt;line-height:1.45;color:#3f4250}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff!important}
+  .screen,dialog{display:none!important}
+  .print{display:block}
+}
+/* 시험용 미리보기: body.pv면 화면에 인쇄 모양을 띄운다 */
+body.pv{background:#9a9ca6!important;padding:8mm 0}
+body.pv .screen{display:none}
+body.pv .print{display:block;width:186mm;min-height:273mm;margin:0 auto;padding:12mm;background:#fff;box-sizing:content-box}
+.pv-order.only{gap:2.4mm 5mm}
+.pv-order.only li{height:12.5mm}
+.pv-order.only span{width:12mm;font-size:15pt}
+.pv-order.only b{font-size:16pt;padding:0 4mm}
