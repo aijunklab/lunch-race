@@ -383,7 +383,11 @@ body{place-items:start center;--W:min(100vw,177.78vh);--H:min(56.25vw,100vh);--k
 .screen{background:none;z-index:1}
 /* 노란 줄: 화면마다 굵기가 달라 보이지 않게 각 제목 줄의 노란 테두리는 숨기고 창 끝에서 끝까지 한 줄로 그린다 */
 .hud,#home .hud,#pick .hud{border-bottom-color:#121318}
-body::after{content:'';position:fixed;left:0;right:0;top:calc(var(--hb) - 3*var(--k));height:max(2px,calc(3*var(--k)));background:#ffcf3f;z-index:5;pointer-events:none}
+body::after{content:'';position:absolute;left:0;right:0;top:calc(var(--hb) - 3*var(--k));height:max(2px,calc(3*var(--k)));background:#ffcf3f;z-index:5;pointer-events:none}
 /* 경주·고르기 판은 첫 화면 게시판처럼 나무틀을 두른다 (제목 줄 아래부터) */
-body[data-scr=race]::before,body[data-scr=pick]::before{content:'';position:fixed;left:calc(var(--L) - 10*var(--k));width:calc(var(--W) + 20*var(--k));top:var(--hb);height:calc(var(--H)*.915 + 10*var(--k));background:#8a6638;box-shadow:0 calc(8*var(--k)) calc(24*var(--k)) #0005;z-index:0}
+body[data-scr=race]::before,body[data-scr=pick]::before{content:'';position:absolute;left:calc(var(--L) - 10*var(--k));width:calc(var(--W) + 20*var(--k));top:var(--hb);height:calc(var(--H)*.915 + 10*var(--k));background:#8a6638;box-shadow:0 calc(8*var(--k)) calc(24*var(--k)) #0005;z-index:0}
 @media print{body,body[data-scr]{background:#fff}body::before,body::after{display:none}}
+body{position:relative}
+#home .hist.fs{display:flex;align-items:center;gap:6px}
+/* 판은 언제나 창 안에 다 들어오므로 페이지 자체는 스크롤하지 않는다 (소수점 반올림으로 1px 밀리는 것 방지) */
+@media screen{body:not(.pv){overflow:hidden}}

@@ -214,6 +214,10 @@ function finish(p, st) {
 }
 $('fast').addEventListener('click', () => { const on = $('fast').classList.toggle('on'); Race.setSpeed(on ? 2 : 1); $('fast').textContent = on ? '보통 속도' : '2배속' })
 $('skip').addEventListener('click', () => Race.skip())
+// 전체 화면: 교실 TV에서 주소창·탭 없이 보이게. 버튼 글씨는 지금 상태에 맞춘다
+const fsBtns = document.querySelectorAll('[data-fs]')
+for (const b of fsBtns) b.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}))
+document.addEventListener('fullscreenchange', () => { for (const b of fsBtns) b.textContent = document.fullscreenElement ? '전체 화면 끄기' : '전체 화면' })
 $('mute').addEventListener('click', () => { Race.setMuted(!Race.isMuted()); $('mute').textContent = Race.isMuted() ? '소리 끔' : '소리 켬' })
 
 // ─ 결과: 줄 순서(식권) / 항목별, 자유 배정·결석 학생은 선생님이 눌러서 넣는다 ─

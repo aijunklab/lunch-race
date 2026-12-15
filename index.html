@@ -7,7 +7,7 @@
 <div class="screen">
   <section id="home">
    <div class="fix">
-    <div class="hud"><b>급식실 달리기</b><span class="hright"><button class="hist" id="hist-btn">지난 결과</button><button class="gear" id="gear" aria-label="선생님 설정">⚙</button></span></div>
+    <div class="hud"><b>급식실 달리기</b><span class="hright"><button class="hist fs" data-fs>전체 화면</button><button class="hist" id="hist-btn">지난 결과</button><button class="gear" id="gear" aria-label="선생님 설정">⚙</button></span></div>
     <div class="board">
       <div class="paper">
         <h2>우리 반 명단<small id="count">0명</small></h2>
@@ -34,7 +34,7 @@
     <canvas id="c" width="400" height="225"></canvas>
     <div class="labels" id="labels"></div>
     <div class="countdown" id="countdown" hidden aria-live="assertive"></div>
-    <div class="hud"><b>급식실 달리기<small>4교시 끝</small></b><span><button id="fast" class="mute">2배속</button><button id="skip" class="mute">결과 바로 보기</button><button id="mute" class="mute" aria-label="소리 끄기">소리 켬</button><span class="clock" id="clock">12:30:00</span></span></div>
+    <div class="hud"><b>급식실 달리기<small>4교시 끝</small></b><span><button class="mute" data-fs>전체 화면</button><button id="fast" class="mute">2배속</button><button id="skip" class="mute">결과 바로 보기</button><button id="mute" class="mute" aria-label="소리 끄기">소리 켬</button><span class="clock" id="clock">12:30:00</span></span></div>
     <div class="rank"><h2>실시간 순위<small>● LIVE</small></h2><ol id="rank"></ol><div class="foot" id="foot"></div></div>
   </section>
   <section id="pick" hidden>
